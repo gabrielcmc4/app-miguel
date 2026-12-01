@@ -1,0 +1,210 @@
+[
+ {
+  "id": "marco-0-1m",
+  "categoria": "marco",
+  "titulo": "Marcos 0-1 mês (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 1
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 0,
+   "ate": 1
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Postura: pernas e braços fletidos, cabeça lateralizada",
+   "Observa um rosto",
+   "Reage ao som",
+   "Eleva a cabeça"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-1-2m",
+  "categoria": "marco",
+  "titulo": "Marcos 1-2 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 2
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 1,
+   "ate": 2
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Sorri quando estimulada",
+   "Abre as mãos",
+   "Emite sons",
+   "Movimenta os membros"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-2-4m",
+  "categoria": "marco",
+  "titulo": "Marcos 2-4 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 4
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 2,
+   "ate": 4
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Responde ativamente ao contato social",
+   "Segura objetos",
+   "Emite sons, ri alto",
+   "Levanta a cabeça e apoia-se nos antebraços, de bruços"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-4-6m",
+  "categoria": "marco",
+  "titulo": "Marcos 4-6 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 6
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 4,
+   "ate": 6
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Busca ativa de objetos",
+   "Leva objetos a boca",
+   "Localiza o som",
+   "Muda de posição (rola)"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-6-9m",
+  "categoria": "marco",
+  "titulo": "Marcos 6-9 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 9
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 6,
+   "ate": 9
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Brinca de esconde-achou",
+   "Transfere objetos de uma mão para outra",
+   "Duplica sílabas",
+   "Senta-se sem apoio"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-9-12m",
+  "categoria": "marco",
+  "titulo": "Marcos 9-12 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 12
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 9,
+   "ate": 12
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Imita gestos",
+   "Faz pinça",
+   "Produz \"jargão\"",
+   "Anda com apoio"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-12-15m",
+  "categoria": "marco",
+  "titulo": "Marcos 12-15 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 15
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 12,
+   "ate": 15
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Mostra o que quer",
+   "Coloca blocos na caneca",
+   "Diz uma palavra",
+   "Anda sem apoio"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ },
+ {
+  "id": "marco-15-18m",
+  "categoria": "marco",
+  "titulo": "Marcos 15-18 meses (conferir até o fim da faixa)",
+  "idade": {
+   "unidade": "meses",
+   "valor": 18
+  },
+  "janela": {
+   "unidade": "meses",
+   "de": 15,
+   "ate": 18
+  },
+  "rede": "Caderneta",
+  "fontes": [
+   "MS-CADERNETA"
+  ],
+  "marcos": [
+   "Usa colher ou garfo",
+   "Constrói torre de 2 cubos",
+   "Fala 3 palavras",
+   "Anda para trás"
+  ],
+  "observacao": "Caderneta pág. 81-82. Ao fim da faixa deve ter todos. Faltando 1 ou mais: falar com a pediatra (alerta = retorno em 30 dias).",
+  "confirmar_com_pediatra": false
+ }
+]

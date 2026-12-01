@@ -1,0 +1,139 @@
+/* Dashboard por fases e funções novas */
+[hidden]{display:none!important}
+.chip-fase{background:color-mix(in srgb,var(--salvia) 22%,var(--card));color:var(--txt);border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px}
+.mbotoes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.b.sau{--cor:var(--alerta)}
+.compacto .b{min-height:60px;font-size:16px}
+.compacto .b small{display:none}
+.card h3.sub{font-size:15px;margin:12px 0 4px;color:var(--rosa-txt);font-family:var(--serif)}
+.prim.grande{min-width:150px;min-height:64px;font-size:20px;border-radius:20px}
+.prim.ativa{background:var(--perigo);animation:pulsaBtn 1.6s ease-in-out infinite}
+@keyframes pulsaBtn{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--perigo) 20%,transparent)}}
+label.toggle{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px;margin:4px 0}
+label.toggle input{width:26px;height:26px;accent-color:var(--rosa-antigo)}
+
+/* alerta de mamada */
+.alerta-card{padding:0;background:transparent;box-shadow:none}
+.alerta-card.vazio{display:none}
+.al-mam{display:flex;gap:14px;align-items:center;background:color-mix(in srgb,var(--alerta) 18%,var(--card));border:2px solid color-mix(in srgb,var(--alerta) 55%,transparent);border-radius:22px;padding:14px 16px;animation:selo .7s cubic-bezier(.3,1.6,.5,1) both}
+.al-mam svg{width:44px;height:34px;flex:none}
+.al-mam b{display:block;font-size:19px}
+.al-mam span{color:var(--mut);font-size:14.5px;line-height:1.4}
+
+/* saúde */
+.rem{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card2);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:15px}
+.rem.perto{background:color-mix(in srgb,var(--alerta) 16%,var(--card))}
+.rem.vence{background:color-mix(in srgb,var(--perigo) 14%,var(--card));outline:2px solid color-mix(in srgb,var(--perigo) 45%,transparent)}
+.aviso-m{border-radius:14px;padding:10px 12px;margin-top:10px;font-weight:700;font-size:15px;line-height:1.4}
+.aviso-m.mau{background:#FCEAE7;color:#7A221C}
+.aviso-m.alerta{background:color-mix(in srgb,var(--alerta) 18%,var(--card));color:var(--txt)}
+.aviso-m.bom{background:#E6F0E2;color:#24452F}
+.vencido{color:var(--perigo);font-weight:700}
+
+/* tummy time, acordada, contrações */
+.barriga,.contr{display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap}
+.barriga b,.contr b{display:block;font-family:var(--serif);font-size:26px}
+.mini{padding:12px 16px}
+.acordada{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.acordada svg{width:46px;height:36px}
+.acordada b{display:block;font-family:var(--serif);font-size:28px}
+.acordada p{flex-basis:100%;margin:0}
+
+/* marcos */
+.faixa-m{margin-bottom:10px}
+.faixa-m>b{display:block;font-size:15px;margin-bottom:4px}
+.faixa-m.atrasada>b{color:var(--alerta)}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--linha);font-size:16px;cursor:pointer;line-height:1.35}
+label.ck input{width:24px;height:24px;flex:none;accent-color:var(--fra);margin:0}
+label.ck.on span{color:var(--mut)}
+label.ck.alerta input{accent-color:var(--perigo)}
+.fonte-m{margin-top:6px}
+
+/* gestação */
+.gest-card{background:linear-gradient(135deg,color-mix(in srgb,var(--rosa) 45%,var(--card)),var(--card))}
+.gest{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.contagem b{display:block;font-family:var(--serif);font-size:84px;line-height:1;color:var(--rosa-txt)}
+.contagem span{font-weight:700;color:var(--mut)}
+.semanas{flex:1;min-width:200px}
+.lista-alerta{margin:0;padding:0;list-style:none}
+.lista-alerta li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--linha);font-size:15.5px;line-height:1.35}
+.lista-alerta li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--perigo);flex:none;margin-top:6px}
+.linha-btn{margin-top:8px}
+
+/* fotos */
+label.arquivo{cursor:pointer}
+.fotos-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.fotos-mini img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;cursor:pointer}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:14px 0}
+.galeria figure{margin:0;background:var(--card2);border-radius:18px;padding:8px}
+.galeria img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer;display:block}
+.galeria figcaption{font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
+
+/* pais */
+.b.ok-ck{background:color-mix(in srgb,var(--fra) 22%,var(--card))}
+.b.ok-ck::after{content:"✓";position:absolute;right:12px;top:10px;color:var(--fra);font-size:20px}
+.humor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.humor button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;font-size:13px;line-height:1.15}
+.hf{width:30px;height:30px;border-radius:50%;display:block}
+.h1{background:#B3413A}.h2{background:#D9894E}.h3{background:#D9C46A}.h4{background:#9DB87D}.h5{background:#549478}
+.ck-hist{margin-bottom:14px}
+.barras{display:flex;align-items:flex-end;gap:4px;height:84px;margin:6px 0}
+.barras span{flex:1;border-radius:6px 6px 2px 2px;background:var(--linha)}
+.dicas p{margin:0 0 10px;font-size:15px;line-height:1.45}
+#cuidJuntos{background:color-mix(in srgb,var(--rosa) 30%,var(--card))}
+
+/* relatórios */
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.rel{background:var(--card2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.rel b{font-size:17px}
+.rel div{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.rel button{padding:10px 14px;border-radius:999px;font-weight:900}
+
+/* celular: botões grandes, cabeçalho enxuto */
+@media (max-width:600px){
+  body{padding:0 10px 24px}
+  .faixa{margin:0 -10px 10px;height:26px}
+  header{gap:8px}
+  header h1{font-size:28px;padding:0 16px 4px}
+  #relogio{font-size:22px}
+  .marca>svg:first-child{display:none}
+  #btnNoite{padding:8px 12px}
+  .botoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b{min-height:96px;font-size:20px}
+  .socorro button{min-height:58px;font-size:17px}
+  nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  nav button{white-space:nowrap;padding:10px 12px}
+  .humor{grid-template-columns:repeat(3,1fr)}
+  .contagem b{font-size:64px}
+  .card{padding:14px;border-radius:20px}
+}
+
+/* botão de escolha selecionado (sec + prim) precisa aparecer marcado */
+.sec.prim{background:var(--txt);color:var(--bg);font-weight:900;box-shadow:0 0 0 3px color-mix(in srgb,var(--txt) 25%,transparent)}
+.humor .sec.prim .hf{outline:3px solid var(--bg)}
+
+/* ajustes do teste no tablet (29/11) */
+input[type=range]{accent-color:var(--rosa-antigo)}
+nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+nav button{white-space:nowrap;padding:10px 13px}
+label.ck input{margin-top:1px}
+label.ck span{padding-top:2px}
+#c-fotos .botoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip,.ruido .sons button{min-height:44px}
+
+/* seletor de fase (visualização) */
+.chip-fase{cursor:pointer;min-height:40px;box-shadow:var(--sombra)}
+.chip-fase.vendo{background:var(--alerta);color:#fff}
+.menu-fase{position:absolute;z-index:11;width:320px;max-width:calc(100vw - 20px);background:var(--card);border-radius:22px;padding:12px;box-shadow:0 12px 40px rgba(60,30,20,.22);animation:entra .2s ease-out both}
+.menu-fase .mf-tit{display:block;font-family:var(--serif);font-size:18px;margin:2px 6px 8px}
+.menu-fase button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:13px 14px;border-radius:16px;font-size:16px;font-weight:700;min-height:48px;margin-bottom:4px;background:transparent;color:var(--txt)}
+.menu-fase button.atual{background:color-mix(in srgb,var(--salvia) 28%,var(--card))}
+.menu-fase button.vendo{outline:3px solid var(--alerta)}
+.menu-fase button i{font-style:normal;font-size:12.5px;font-weight:900;background:var(--salvia);color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.menu-fase .nota{margin:6px 6px 2px}
+.aviso-previa{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--alerta);color:#fff;border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--sombra)}
+.aviso-previa div{flex:1;min-width:200px}
+.aviso-previa b{display:block;font-size:17px}
+.aviso-previa span{font-size:14.5px;line-height:1.35}
+.aviso-previa button{background:#fff;color:var(--txt);border-radius:999px;padding:12px 16px;font-weight:900;font-size:15px;min-height:46px}
+body.previa main,body.previa .painel{outline:none}

@@ -1,0 +1,21 @@
+{
+  "fonte": "Ministério da Saúde, Calendário Nacional de Vacinação 2026, Criança (gov.br/saude, atualizado em 30/01/2026). Conferido em 29/11/2026.",
+  "url": "https://www.gov.br/saude/pt-br/vacinacao/calendario-tecnico/calendario-tecnico-nacional-de-vacinacao-crianca",
+  "aviso": "Datas são estimadas a partir do nascimento. A pediatra e o posto definem o dia certo.",
+  "idades": [
+    {"meses": 0, "rotulo": "Ao nascer", "vacinas": ["BCG (dose única)", "Hepatite B (dose ao nascer)"]},
+    {"meses": 2, "rotulo": "2 meses", "vacinas": ["Penta (1ª dose)", "VIP poliomielite (1ª dose)", "Rotavírus VORH (1ª dose)", "Pneumocócica 10-valente (1ª dose)"]},
+    {"meses": 3, "rotulo": "3 meses", "vacinas": ["Meningocócica C (1ª dose)"]},
+    {"meses": 4, "rotulo": "4 meses", "vacinas": ["Penta (2ª dose)", "VIP poliomielite (2ª dose)", "Rotavírus VORH (2ª dose)", "Pneumocócica 10-valente (2ª dose)"]},
+    {"meses": 5, "rotulo": "5 meses", "vacinas": ["Meningocócica C (2ª dose)"]},
+    {"meses": 6, "rotulo": "6 meses", "vacinas": ["Penta (3ª dose)", "VIP poliomielite (3ª dose)", "Influenza (1ª dose; 2 doses com 30 dias na primeira vez)", "COVID-19 (1ª dose)"]},
+    {"meses": 7, "rotulo": "7 meses", "vacinas": ["COVID-19 (2ª dose)"]},
+    {"meses": 9, "rotulo": "9 meses", "vacinas": ["Febre amarela (1 dose)", "COVID-19 (3ª dose, se Pfizer)"]},
+    {"meses": 12, "rotulo": "12 meses", "vacinas": ["Tríplice viral (1ª dose)", "Pneumocócica 10-valente (reforço)", "Meningocócica (reforço, com ACWY)"]},
+    {"meses": 15, "rotulo": "15 meses", "vacinas": ["Tríplice viral (2ª dose)", "Varicela (1ª dose)", "Hepatite A (dose única)", "DTP (1º reforço)", "VIP poliomielite (1º reforço)"]}
+  ],
+  "notas": [
+    "Rotavírus tem prazo máximo: 1ª dose até 11 meses e 29 dias; 2ª dose até 23 meses e 29 dias.",
+    "Antes dos 2 anos, febre amarela e tríplice viral não são dadas no mesmo dia (intervalo de 30 dias)."
+  ]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório do Miguel</title>
+<script src="local-api.js"></script>
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/Fraunces-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Fraunces";src:url(fonts/Fraunces-Variable-Italic.woff2) format("woff2");font-weight:100 900;font-style:italic}
+@font-face{font-family:"Lato";src:url(fonts/Lato-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Lato";src:url(fonts/Lato-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Lato";src:url(fonts/Lato-900.woff2) format("woff2");font-weight:900}
+:root{--bg:#F6F1E9;--card:#FFFDF9;--txt:#1E3904;--mut:#546643;--linha:#E1E6DC;--rosa:#E7BFC4;--rosa-antigo:#C9808B;--rosa-txt:#9E5462;--perigo:#B3413A;--alerta:#BD763C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Lato,Arial,sans-serif;font-size:14px;padding:16px}
+.folha{max-width:900px;margin:0 auto;background:var(--card);border-radius:22px;padding:28px 30px;box-shadow:0 6px 18px rgba(30,57,4,.08)}
+.barra{max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap}
+.barra button,.barra a{font:inherit;font-weight:900;border:0;border-radius:999px;padding:12px 18px;background:var(--txt);color:#fff;text-decoration:none;cursor:pointer}
+.barra .sec{background:#EEF1E8;color:var(--txt)}
+header{display:flex;align-items:center;gap:14px;border-bottom:3px dotted var(--rosa);padding-bottom:14px;margin-bottom:16px}
+header h1{font-family:Fraunces,serif;font-style:italic;font-weight:500;font-size:30px;margin:0;color:#fff;background:var(--rosa-antigo);padding:0 18px 4px;border-radius:12px}
+header div{line-height:1.4}
+h2{font-family:Fraunces,serif;font-size:20px;margin:22px 0 8px;color:var(--rosa-txt)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+td.n,th.n{text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:#EEF1E8;border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-family:Fraunces,serif;font-size:22px}
+.kpi span{color:var(--mut);font-size:12px}
+.nota{color:var(--mut);font-size:12px;line-height:1.45}
+.alerta{color:var(--perigo);font-weight:700}
+.vazio{color:var(--mut);font-style:italic}
+@media print{body{background:#fff;padding:0}.barra{display:none}.folha{box-shadow:none;border-radius:0;padding:0;max-width:none}h2{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="barra"><button onclick="print()">Imprimir / PDF</button><button class="sec" id="csv">Planilha (CSV)</button><a class="sec" href="./" onclick="if(window.opener){window.close();return false}">Fechar e voltar ao painel</a></div>
+<div class="folha" id="folha"><p class="nota">Carregando…</p></div>
+<script>
+const P=new URLSearchParams(location.search), TIPO=P.get('tipo')||'pediatra', DIAS=+(P.get('dias')||7);
+const H=36e5,D=864e5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt=s=>new Date(s), p2=n=>String(n).padStart(2,'0');
+const dia=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const br=s=>{const d=typeof s==='string'&&s.length===10?new Date(s+'T12:00'):new Date(s);return d.toLocaleDateString('pt-BR')};
+const hm=s=>dt(s).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const num=v=>v==null?'':String(Math.round(v*10)/10).replace('.',',');
+const durm=ms=>{const m=Math.round(ms/6e4),h=Math.floor(m/60);return h?`${h}h${p2(m%60)}`:`${m} min`};
+let csvLinhas=[];
+const TITULOS={pediatra:'Resumo para a pediatra',mamadas:'Mamadas',sono:'Sono',fraldas:'Fraldas',crescimento:'Crescimento',saude:'Saúde',leite:'Leite materno',desenvolvimento:'Desenvolvimento',vacinas:'Vacinas e consultas',contracoes:'Contrações',pais:'Bem-estar de vocês'};
+
+function tabela(cab,linhas,num=[]){csvLinhas.push([]);csvLinhas.push(cab);linhas.forEach(l=>csvLinhas.push(l.map(x=>String(x).replace(/<[^>]+>/g,''))));
+  if(!linhas.length) return '<p class="vazio">Nenhum registro no período.</p>';
+  return `<table><thead><tr>${cab.map((c,i)=>`<th class="${num.includes(i)?'n':''}">${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map((c,i)=>`<td class="${num.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function zval(p,z){return p.L===0?p.M*Math.exp(p.S*z):p.M*Math.pow(1+p.L*p.S*z,1/p.L)}
+function zscore(ser,dias,v){let a=ser[0];for(const p of ser){if(p.dias<=dias)a=p;else break}return a.L===0?Math.log(v/a.M)/a.S:(Math.pow(v/a.M,a.L)-1)/(a.L*a.S)}
+function pct(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return Math.round((z>0?1-p:p)*100)}
+
+(async()=>{
+  const [dados,oms,vac,marcos]=await Promise.all([fetch('/api/exportar').then(r=>r.json()),fetch('oms.json').then(r=>r.json()),fetch('vacinas.json').then(r=>r.json()),fetch('marcos.json').then(r=>r.json())]);
+  const cfg=dados.config, nasc=cfg.nascimento?dt(cfg.nascimento):null;
+  const ini=DIAS>=9999?new Date(0):new Date(Date.now()-DIAS*D);
+  const E=dados.eventos.filter(e=>dt(e.inicio)>=ini);
+  const tipo=t=>E.filter(e=>e.tipo===t);
+  const diasLista=[];{const d0=new Date(Math.max(ini.getTime(),E.length?Math.min(...E.map(e=>dt(e.inicio))):Date.now()));d0.setHours(0,0,0,0);for(let d=new Date(d0);d<=new Date();d.setDate(d.getDate()+1))diasLista.push(dia(d))}
+  const porDia=(l,f)=>{const m={};l.forEach(e=>{const k=dia(dt(e.inicio));(m[k]=m[k]||[]).push(e)});return m};
+  const idade=nasc?(()=>{const dd=Math.floor((Date.now()-nasc)/D);return dd<60?`${dd} dias`:`${Math.floor(dd/30.4375)} meses e ${Math.floor(dd%30.4375)} dias`})():'ainda não nasceu (DPP '+br(cfg.dpp)+')';
+  const periodo=DIAS>=9999?'todo o histórico':DIAS===1?'últimas 24 horas':`últimos ${DIAS} dias (${br(ini)} a ${br(new Date())})`;
+  let h=`<header><h1>Miguel</h1><div><b>${TITULOS[TIPO]||'Relatório'}</b><br>${nasc?'Nascimento: '+br(cfg.nascimento)+' · ':''}Idade: ${idade}<br><span class="nota">Período: ${periodo} · gerado em ${new Date().toLocaleString('pt-BR')}</span></div></header>`;
+  csvLinhas=[[TITULOS[TIPO]],['Período',periodo]];
+
+  // sessões de mamada (troca de peito em até 10 min conta como uma)
+  const sessoes=l=>{const m=l.filter(e=>e.tipo==='mamada').sort((a,b)=>dt(a.inicio)-dt(b.inicio));let n=0,f=null;m.forEach(e=>{if(!f||dt(e.inicio)-f>10*6e4)n++;f=dt(e.fim||e.inicio)});return n};
+  const sonoDia=k=>{const a=new Date(k+'T00:00'),b=new Date(a.getTime()+D);let t=0,maior=0,n=0;dados.eventos.filter(e=>e.tipo==='sono').forEach(e=>{const i=Math.max(dt(e.inicio),a),f=Math.min(e.fim?dt(e.fim):Date.now(),b);if(f>i){t+=f-i;n++;maior=Math.max(maior,(e.fim?dt(e.fim):Date.now())-dt(e.inicio))}});return {t,maior,n}};
+  const M=porDia(tipo('mamada')), F=porDia(tipo('fralda')), T=porDia(tipo('temperatura')), R=porDia(tipo('remedio'));
+
+  function secPediatra(){
+    const tot=tipo('mamada'), fr=tipo('fralda'), nd=Math.max(1,Math.min(diasLista.length,DIAS));
+    const ult=dados.medidas[dados.medidas.length-1];
+    let s=`<div class="kpis"><div class="kpi"><b>${(sessoes(tot)/nd).toFixed(1).replace('.',',')}</b><span>mamadas por dia (média)</span></div><div class="kpi"><b>${(fr.filter(e=>e.detalhe&&e.detalhe.includes('xixi')).length/nd).toFixed(1).replace('.',',')}</b><span>fraldas com xixi por dia</span></div><div class="kpi"><b>${(fr.filter(e=>e.detalhe&&e.detalhe.includes('cocô')).length/nd).toFixed(1).replace('.',',')}</b><span>fraldas com cocô por dia</span></div><div class="kpi"><b>${ult?num(ult.peso_kg)+' kg':'—'}</b><span>último peso${ult?' ('+br(ult.data)+')':''}</span></div></div>`;
+    s+=`<h2>Dia a dia</h2>`+tabela(['Dia','Mamadas','Mamadeira (ml)','Xixi','Cocô','Sono','Temp. máx.','Remédios'],diasLista.slice().reverse().map(k=>{const m=M[k]||[],f=F[k]||[],so=sonoDia(k),t=T[k]||[],r=R[k]||[];
+      return [br(k),sessoes(m),m.filter(e=>e.detalhe==='mamadeira').reduce((a,e)=>a+(e.qtd||0),0)||'',f.filter(e=>e.detalhe&&e.detalhe.includes('xixi')).length,f.filter(e=>e.detalhe&&e.detalhe.includes('cocô')).length,so.t?durm(so.t):'',t.length?num(Math.max(...t.map(e=>e.qtd)))+' °C':'',r.map(e=>esc(e.detalhe||e.nota)).join(', ')]}),[1,2,3,4]);
+    s+=`<h2>Medidas</h2>`+secCrescTab();
+    const notas=E.filter(e=>e.tipo==='outro'||(e.tipo==='solido'&&e.nota&&e.nota!=='sem reação'));
+    s+=`<h2>Observações</h2>`+tabela(['Quando','Quem','Nota'],notas.map(e=>[br(e.inicio)+' '+hm(e.inicio),esc(e.quem),esc(e.tipo==='solido'?e.detalhe+': '+e.nota:e.nota)]));
+    s+=`<h2>Perguntas para a consulta</h2><p class="nota">Espaço para anotar à mão.</p><div style="height:120px;border:1px dashed var(--linha);border-radius:12px"></div>`;
+    return s;
+  }
+  function secMamadas(){
+    const l=tipo('mamada').sort((a,b)=>dt(a.inicio)-dt(b.inicio)); let ant=null;
+    const linhas=l.map(e=>{const iv=ant?durm(dt(e.inicio)-dt(ant.inicio)):'';ant=e;return [br(e.inicio),hm(e.inicio),e.detalhe==='mamadeira'?'mamadeira':'peito '+e.detalhe,e.fim&&e.detalhe!=='mamadeira'?durm(dt(e.fim)-dt(e.inicio)):'',e.qtd?e.qtd+' ml':'',iv,esc(e.quem)]}).reverse();
+    return `<div class="kpis"><div class="kpi"><b>${sessoes(l)}</b><span>mamadas no período</span></div><div class="kpi"><b>${l.filter(e=>e.detalhe==='E').length} · ${l.filter(e=>e.detalhe==='D').length}</b><span>peito E · peito D</span></div><div class="kpi"><b>${l.filter(e=>e.detalhe==='mamadeira').reduce((a,e)=>a+(e.qtd||0),0)} ml</b><span>de mamadeira</span></div></div><h2>Todas as mamadas</h2>`+tabela(['Dia','Hora','Tipo','Duração','Qtd','Intervalo','Quem'],linhas);
+  }
+  function secSono(){return tabela(['Dia','Total','Maior período','Períodos'],diasLista.slice().reverse().map(k=>{const s=sonoDia(k);return [br(k),s.t?durm(s.t):'',s.maior?durm(s.maior):'',s.n||'']}),[1,2,3])+'<p class="nota">Conta só o sono registrado no painel.</p>'}
+  function secFraldas(){return tabela(['Dia','Xixi','Cocô','Total'],diasLista.slice().reverse().map(k=>{const f=F[k]||[];return [br(k),f.filter(e=>e.detalhe.includes('xixi')).length,f.filter(e=>e.detalhe.includes('cocô')).length,f.length]}),[1,2,3])}
+  function secCrescTab(){
+    const IND=[['peso','peso_kg','kg'],['comprimento','comprimento_cm','cm'],['perimetro_cefalico','pc_cm','cm']];
+    return tabela(['Data','Peso','Comprimento','Perímetro cefálico','Onde'],dados.medidas.slice().reverse().map(m=>{const d=nasc?(new Date(m.data+'T12:00')-nasc)/D:null;
+      const cel=([k,c,u])=>{if(!m[c])return '';let t=num(m[c])+' '+u;if(d!==null&&d>-1.5&&d<=730){const z=zscore(oms.series[k],Math.max(0,d),m[c]);t+=` <span class="nota">(z ${num(z)}, p${pct(z)})</span>`}return t};
+      return [br(m.data),...IND.map(cel),esc(m.onde)]}));
+  }
+  function secCresc(){return secCrescTab()+'<p class="nota">z e percentil pelas curvas da OMS para meninos (as mesmas da Caderneta da Criança). Entre z −2 e +2 é a faixa esperada; quem interpreta é a pediatra.</p>'}
+  function secSaude(){
+    return `<h2>Temperaturas</h2>`+tabela(['Quando','Temperatura','Quem'],tipo('temperatura').reverse().map(e=>[br(e.inicio)+' '+hm(e.inicio),`<b class="${e.qtd>=37.8?'alerta':''}">${num(e.qtd)} °C</b>`,esc(e.quem)]))+
+      `<h2>Remédios</h2>`+tabela(['Quando','Remédio','Dose','Intervalo','Quem'],tipo('remedio').reverse().map(e=>[br(e.inicio)+' '+hm(e.inicio),esc(e.detalhe||''),esc(e.nota||''),e.qtd?e.qtd+' h':'',esc(e.quem)]))+
+      `<h2>Notas</h2>`+tabela(['Quando','Nota','Quem'],tipo('outro').reverse().map(e=>[br(e.inicio)+' '+hm(e.inicio),esc(e.nota),esc(e.quem)]));
+  }
+  function secLeite(){
+    const l=tipo('extracao'); const X=porDia(l);
+    const est=dados.eventos.filter(e=>e.tipo==='extracao'&&!e.fim&&e.nota&&e.nota!=='usou na hora').map(e=>{const v=dt(e.inicio).getTime()+(e.nota==='geladeira'?12*H:15*D);return [br(e.inicio)+' '+hm(e.inicio),(e.qtd||'')+' ml',e.nota,(v<Date.now()?'<span class="alerta">vencido</span> ':'')+new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})]});
+    return `<h2>Por dia</h2>`+tabela(['Dia','Extrações','Total (ml)'],diasLista.slice().reverse().map(k=>{const x=X[k]||[];return [br(k),x.length||'',x.reduce((a,e)=>a+(e.qtd||0),0)||'']}),[1,2])+`<h2>Estoque</h2>`+tabela(['Coletado','Qtd','Onde','Usar até'],est)+'<p class="nota">Leite cru: até 12 horas na geladeira e 15 dias no congelador, contando da primeira coleta (rBLH/Fiocruz).</p>';
+  }
+  function secDesenv(){
+    const feitos=new Map(dados.marcos.map(m=>[m.marco,m.data]));
+    let s=`<h2>Marcos da Caderneta da Criança</h2>`+tabela(['Faixa','Marco','Observado em'],marcos.filter(f=>!nasc||f.janela.de<=(Date.now()-nasc)/D/30.4375).flatMap(f=>f.marcos.map(x=>[`${f.janela.de} a ${f.janela.ate} m`,esc(x),feitos.has(x)?br(feitos.get(x)):''])));
+    const B=porDia(tipo('barriga'));
+    s+=`<h2>Tummy time</h2>`+tabela(['Dia','Vezes','Total'],diasLista.slice().reverse().filter(k=>B[k]).map(k=>[br(k),B[k].length,durm(B[k].reduce((a,e)=>a+((e.fim?dt(e.fim):Date.now())-dt(e.inicio)),0))]),[1,2]);
+    s+=`<h2>Comidinhas</h2>`+tabela(['Dia','Alimento','Reação'],tipo('solido').reverse().map(e=>[br(e.inicio),esc(e.detalhe),esc(e.nota)]));
+    return s;
+  }
+  function secVacinas(){
+    const l=vac.idades.map(v=>{let d='';if(nasc){const x=new Date(nasc);x.setMonth(x.getMonth()+v.meses);d=br(x)}return [v.rotulo,d,v.vacinas.join('<br>')]});
+    return tabela(['Idade','Data estimada','Vacinas'],l)+`<p class="nota">${esc(vac.fonte)}. ${esc(vac.aviso)}</p><h2>Consultas e exames</h2>`+tabela(['Data','O quê','Onde','Feito'],dados.agenda.map(a=>[br(a.data)+' '+hm(a.data),esc(a.titulo),esc(a.local),a.feito?'sim':'']));
+  }
+  function secContr(){const l=dados.eventos.filter(e=>e.tipo==='contracao'&&dt(e.inicio)>=ini).sort((a,b)=>dt(b.inicio)-dt(a.inicio));
+    return tabela(['Início','Duração','Intervalo desde a anterior'],l.map((e,i)=>{const p=l[i+1];return [br(e.inicio)+' '+hm(e.inicio),e.fim?Math.round((dt(e.fim)-dt(e.inicio))/1e3)+' s':'em andamento',p?durm(dt(e.inicio)-dt(p.inicio)):'']}),[1,2])}
+  function secPais(){const HUM=['Muito mal','Mal','Mais ou menos','Bem','Muito bem'];
+    const l=dados.checkin.filter(c=>new Date(c.data+'T12:00')>=ini).reverse();
+    return tabela(['Dia','Quem','Humor','Sono','Energia','Sinais','Observações'],l.map(c=>[br(c.data),esc(c.quem),HUM[c.humor-1]||'',c.sono_h!=null?num(c.sono_h)+' h':'',['','baixa','média','boa'][c.energia||0],c.sinais?`<span class="alerta">${esc(c.sinais)}</span>`:'',esc(c.corpo)]))+'<p class="nota">Check-ins feitos no painel. Para conversar com o médico de vocês.</p>'}
+
+  const SEC={pediatra:secPediatra,mamadas:secMamadas,sono:secSono,fraldas:secFraldas,crescimento:secCresc,saude:secSaude,leite:secLeite,desenvolvimento:secDesenv,vacinas:secVacinas,contracoes:secContr,pais:secPais};
+  h+=(SEC[TIPO]||secPediatra)();
+  h+=`<p class="nota" style="margin-top:22px">Registros feitos pela família no painel do Miguel. Não substitui a avaliação da pediatra.</p>`;
+  $('#folha').innerHTML=h; document.title=`Miguel · ${TITULOS[TIPO]} · ${br(new Date())}`;
+  const baixarCsv=()=>{const txt='﻿'+csvLinhas.map(l=>l.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(';')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=`miguel-${TIPO}-${dia(new Date())}.csv`;a.click()};
+  $('#csv').onclick=baixarCsv; if(P.get('csv')) baixarCsv();
+})().catch(e=>{$('#folha').innerHTML='<p class="alerta">Não consegui gerar o relatório. Feche e abra de novo.</p>'});
+</script>
+</body>
+</html>

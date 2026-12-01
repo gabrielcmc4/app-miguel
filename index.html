@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E6F0EA">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miguel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Miguel</title>
+<script src="firebase-config.js"></script>
+<script src="local-api.js"></script>
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/Fraunces-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/Fraunces-Variable-Italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Lato";src:url(fonts/Lato-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Lato";src:url(fonts/Lato-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Lato";src:url(fonts/Lato-900.woff2) format("woff2");font-weight:900;font-display:swap}
+/* App do Miguel: tudo fica no próprio aparelho (local-api.js). */
+:root{
+  --bg:#E6F0EA; --card:#FFFEFA; --card2:#EEF5F0; --txt:#1F2E55; --mut:#55657A; --linha:#DCE6E0;
+  --salvia:#6FA899; --rosa:#BFDCD0; --rosa-antigo:#24386A; --rosa-txt:#3E5C8E; --madeira:#C2A585;
+  --mam:#7C93B8; --fra:#6FA899; --son:#C2A585; --out:#9AB58A; --alerta:#BD763C; --perigo:#B3413A;
+  --serif:"Fraunces",Georgia,serif; --sans:"Lato","Helvetica Neue",Arial,sans-serif;
+  --sombra:0 6px 18px rgba(30,53,80,.08);
+}
+body.noite{ --rosa-antigo:#1A2748; --bg:#090C10; --card:#11161D; --card2:#18202A; --txt:#C9B39A; --mut:#8C7A66; --linha:#222B36;
+  --salvia:#3E5368; --rosa:#34495F; --rosa-txt:#9DB7D0; --madeira:#7A5F43;
+  --mam:#4E6A86; --fra:#3F6352; --son:#7A5F43; --out:#3E5368; --alerta:#9A6A3C; --sombra:none; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans)}
+body{min-height:100vh;padding:0 16px 24px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--alerta);outline-offset:2px}
+/* faixa azul recortada */
+.faixa{height:34px;margin:0 -16px 14px;background:
+  radial-gradient(circle at 12px 0,var(--rosa) 11px,transparent 12px) 0 22px/24px 12px repeat-x,
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--rosa) 70%,transparent) 0 14px,transparent 14px 28px) 0 0/100% 22px no-repeat,
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--rosa) 70%,transparent) 0 11px,transparent 11px 22px) 0 0/100% 22px no-repeat,
+  linear-gradient(var(--card),var(--card)) 0 0/100% 22px no-repeat}
+#capa{margin:0 0 14px;border-radius:22px;overflow:hidden;box-shadow:var(--sombra);max-height:220px}#capa img{display:block;width:100%;height:220px;object-fit:cover}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.marca{display:flex;align-items:center;gap:8px}
+.marca svg{width:44px;height:30px;flex:none}
+header h1{font-family:var(--serif);font-style:italic;font-size:36px;margin:0;font-weight:500;letter-spacing:-.01em;color:#fff;background:var(--rosa-antigo);padding:2px 22px 6px;border-radius:14px;outline:2px dotted color-mix(in srgb,#fff 70%,transparent);outline-offset:-6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--rosa) 70%,transparent)}
+body.noite header h1{color:var(--txt)}
+header h1 em{font-weight:400;color:var(--rosa-txt)}
+#idade{color:var(--mut);font-size:16px;font-weight:700}
+#relogio{font-family:var(--serif);font-size:30px;font-variant-numeric:tabular-nums;margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);padding:10px 16px;border-radius:999px;font-size:15px;font-weight:700;color:var(--mut);box-shadow:var(--sombra)}
+.chip.on{background:var(--txt);color:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+nav button{background:transparent;padding:10px 16px;border-radius:999px;font-size:16px;font-weight:700;color:var(--mut)}
+nav button.on{background:var(--salvia);color:#fff}
+body.noite nav button.on{color:var(--txt)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sombra)}
+.card h2{font-family:var(--serif);font-size:20px;color:var(--txt);margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:26px;height:20px}
+.botoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.b{background:var(--card2);border-radius:18px;min-height:92px;padding:10px;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.b::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--cor,var(--out))}
+.b small{font-size:13px;font-weight:400;color:var(--mut)}
+.b svg{width:34px;height:26px}
+.b:active{transform:scale(.97)}
+.mam{--cor:var(--mam)} .fra{--cor:var(--fra)} .son{--cor:var(--son)} .out{--cor:var(--out)}
+.mam.b{background:color-mix(in srgb,var(--mam) 14%,var(--card))}
+.fra.b{background:color-mix(in srgb,var(--fra) 12%,var(--card))}
+.son.b{background:color-mix(in srgb,var(--son) 16%,var(--card))}
+.secao{margin-top:14px}
+.ativo{background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:var(--sombra);border:2px solid var(--cor)}
+.ativo .t{font-family:var(--serif);font-size:40px;font-variant-numeric:tabular-nums;font-weight:600}
+.ativo .ic svg{width:52px;height:40px}
+.ativo .acoes{margin-left:auto;display:flex;gap:8px}
+.ativo button{background:var(--card2);padding:14px 18px;border-radius:999px;font-size:16px;font-weight:900}
+.ativo button:last-child{background:var(--txt);color:var(--bg)}
+.resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card2);border-radius:16px;padding:12px 14px}
+.kpi .v{font-family:var(--serif);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--mut)}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--linha);font-size:16px}
+.lista li:last-child{border-bottom:0}
+.lista .h{font-variant-numeric:tabular-nums;color:var(--mut);min-width:52px;font-weight:700}
+.lista .q{color:var(--mut);font-size:13px}
+.lista .x{margin-left:auto;background:transparent;color:var(--mut);padding:8px 10px;border-radius:8px;font-size:14px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cor);flex:none}
+.vazio{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;color:var(--mut);text-align:center}
+.vazio svg{width:120px;height:44px}
+.painel{display:none}.painel.on{display:block}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--linha);border-radius:12px;padding:10px;min-height:44px;width:100%}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px;font-weight:700}
+.linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.prim{background:var(--txt);color:var(--bg);font-weight:900;padding:12px 20px;border-radius:999px;min-height:48px}
+.sec{background:var(--card2);padding:12px 18px;border-radius:999px;min-height:48px;font-weight:700;color:var(--txt)}
+.vac{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.vac .d{color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700}
+.vac.prox .d{color:var(--alerta)}
+.vac.prox{background:color-mix(in srgb,var(--rosa) 22%,transparent);border-radius:12px;padding:10px;border-bottom:0}
+.vac.passou{opacity:.55}
+.nota{color:var(--mut);font-size:13px;line-height:1.4}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);overflow:hidden;background:var(--txt);color:var(--bg);padding:14px 18px;border-radius:999px;display:none;gap:14px;align-items:center;font-size:16px;font-weight:700;box-shadow:0 18px 40px rgba(30,57,4,.18);z-index:9}
+#toast button{background:var(--bg);color:var(--txt);padding:10px 14px;border-radius:999px;font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(30,57,4,.35);display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+.modal .card{width:min(460px,100%)}
+.ml{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+svg text{fill:var(--mut);font-size:11px;font-family:var(--sans)}
+footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+footer svg{width:150px;height:40px}
+#offline{display:none;background:var(--perigo);color:#fff;padding:8px 12px;border-radius:12px;margin-bottom:10px;font-weight:700}
+body.noite svg use, body.noite .marca svg, body.noite .b svg{filter:brightness(.55) saturate(.7)}
+
+/* ---------- toque, animações e conquistas ---------- */
+.b,.chip,.prim,.sec,.ativo button,nav button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .2s,box-shadow .2s}
+.b:active,.chip:active,.prim:active,.sec:active,.ativo button:active{transform:scale(.94)}
+.onda{position:absolute;border-radius:50%;pointer-events:none;background:var(--cor,var(--salvia));opacity:.35;transform:scale(0);animation:onda .6s ease-out forwards}
+@keyframes onda{to{transform:scale(1);opacity:0}}
+.b.ok::after{content:"";position:absolute;right:10px;top:12px;width:26px;height:26px;border-radius:50%;
+  background:var(--cor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
+  animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+#toast.on{display:flex;animation:sobe .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes sobe{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.particula{position:fixed;width:22px;height:22px;pointer-events:none;z-index:20;left:0;top:0}
+.kpi .v.mudou{animation:pulso .6s ease}
+@keyframes pulso{40%{transform:scale(1.12);color:var(--rosa-txt)}}
+.conq{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.selo{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:10px 4px;border-radius:16px;background:var(--card2);opacity:.55;filter:grayscale(1)}
+.selo svg{width:34px;height:30px}
+.selo.on{opacity:1;filter:none;background:color-mix(in srgb,var(--rosa) 30%,var(--card));color:var(--txt)}
+.selo.novo{animation:selo 1s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes selo{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+.progresso{height:10px;border-radius:999px;background:var(--card2);overflow:hidden;margin:10px 0 2px}
+.progresso i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rosa-antigo),var(--alerta));border-radius:999px;transition:width .8s cubic-bezier(.3,1.3,.5,1)}
+#festa{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:15;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(2px)}
+#festa.on{display:flex}
+#festa .cartao{background:var(--card);border-radius:28px;padding:22px 28px 18px;text-align:center;box-shadow:0 18px 40px rgba(30,57,4,.18);animation:selo .7s cubic-bezier(.3,1.6,.5,1) both;max-width:min(420px,92vw)}
+#festa .cena{position:relative;width:220px;height:110px;margin:0 auto}
+#festa .cerca{position:absolute;left:92px;bottom:8px;width:36px;height:34px;background:
+  linear-gradient(var(--madeira),var(--madeira)) 0 8px/100% 4px no-repeat,linear-gradient(var(--madeira),var(--madeira)) 0 20px/100% 4px no-repeat,
+  linear-gradient(90deg,var(--madeira) 5px,transparent 5px) 0 0/15px 100% repeat-x;border-radius:3px}
+#festa .chao{position:absolute;left:0;right:0;bottom:4px;height:6px;border-radius:6px;background:var(--salvia);opacity:.5}
+#festa .pula{position:absolute;left:0;bottom:8px;width:64px;height:48px;animation:pula 1.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes pula{0%{transform:translate(0,0)}35%{transform:translate(70px,-50px) rotate(-8deg)}55%{transform:translate(110px,-34px) rotate(6deg)}80%,100%{transform:translate(156px,0)}}
+#festa h3{font-family:var(--serif);font-size:28px;margin:6px 0 2px;color:var(--rosa-txt)}
+#festa p{margin:0;color:var(--mut);font-size:16px}
+.marco{display:none;align-items:center;gap:12px;background:color-mix(in srgb,var(--rosa) 35%,var(--card));border-radius:22px;padding:12px 16px;margin-bottom:14px;font-family:var(--serif);font-size:20px}
+.marco.on{display:flex;animation:selo .8s cubic-bezier(.3,1.6,.5,1) both}
+.marco svg{width:46px;height:36px;flex:none}
+@media (max-width:520px){.conq{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.particula{display:none}}
+</style>
+<link rel="stylesheet" href="ajuda.css">
+<link rel="stylesheet" href="fases.css">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="laco" viewBox="0 0 40 30">
+      <path d="M4 26 C3 20 8 16 15 16.5 C18 16.7 20 14 21 10 C22 6 25 3.5 29.5 3.8 C34.5 4.2 36.5 8.5 34.5 11.5 C33 13.6 30 13.4 28.6 14.4 C27.6 18 28.4 22.5 26.4 25.4 C24 28.6 9 28.8 4 26Z" fill="#AFC1D6" stroke="#6E84A3" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M17.5 15.6 l1.6 -2.6 1.4 2.4 M13 16.3 l1.4 -2.4 1.5 2.2 M8.8 17.6 l1.2 -2.2 1.5 2" fill="#7C93B8" stroke="#6E84A3" stroke-width=".6" stroke-linejoin="round"/>
+      <ellipse cx="15" cy="24" rx="6.5" ry="2.8" fill="#E3EAF2"/>
+      <circle cx="19" cy="20.5" r="1.3" fill="#6E84A3" opacity=".55"/><circle cx="12" cy="20" r="1" fill="#6E84A3" opacity=".55"/>
+      <path d="M29.2 7.8 q1.1 -1.1 2.2 0" stroke="#1F2E55" stroke-width=".95" fill="none" stroke-linecap="round"/>
+      <path d="M30.8 10.6 q1.6 1 3 -.2" stroke="#1F2E55" stroke-width=".75" fill="none" stroke-linecap="round"/>
+      <circle cx="28.4" cy="10.4" r="1.2" fill="#E7B9A2" opacity=".85"/>
+    </symbol>
+    <symbol id="ovelha" viewBox="0 0 40 30">
+      <path d="M7 25 C5 19 9 14.5 15.5 14.5 C19 14.5 21.5 15.5 23 14 C24.5 12 24 7.5 26 5 C28 2.6 33.5 2.6 34.6 6 C35.6 9 33 10.8 30.6 10.4 C29.4 13 30 17.5 29 21 C27.8 25.5 23.5 27.5 17 27.5 C12.5 27.5 8.2 27 7 25Z" fill="#B9CF8E" stroke="#7E9A5A" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M8 23.5 C4.5 23.8 2.5 22 1.5 19.5 C4 21 6 21.2 8.3 20.6" fill="#B9CF8E" stroke="#7E9A5A" stroke-width="1" stroke-linejoin="round"/>
+      <ellipse cx="17.5" cy="23.6" rx="6.4" ry="3" fill="#E4EDCF"/>
+      <circle cx="13" cy="17.6" r="1.6" fill="#C98F6E" opacity=".75"/><circle cx="17.2" cy="16.6" r="1.2" fill="#C98F6E" opacity=".75"/><circle cx="20.6" cy="18" r="1.4" fill="#C98F6E" opacity=".75"/>
+      <ellipse cx="11.5" cy="27.4" rx="3" ry="1.6" fill="#A7C07A" stroke="#7E9A5A" stroke-width=".8"/><ellipse cx="24.2" cy="27.2" rx="3" ry="1.6" fill="#A7C07A" stroke="#7E9A5A" stroke-width=".8"/>
+      <path d="M30.6 6.4 q1 1 2 0" stroke="#2A3A22" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M31.4 8.6 q1.3 .8 2.4 -.2" stroke="#2A3A22" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      <circle cx="30" cy="8.4" r="1.1" fill="#E7B9A2" opacity=".9"/>
+    </symbol>
+    <symbol id="nuvi" viewBox="0 0 40 30">
+      <path d="M20 2.5 l1.4 3 3.2 .4 -2.4 2.2 .6 3.2 -2.8 -1.6 -2.8 1.6 .6 -3.2 -2.4 -2.2 3.2 -.4z" fill="#EADF97" stroke="#CDBE6A" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M20 11 v-1.5" stroke="#9C7A55" stroke-width="1"/>
+      <path d="M8.5 22 C5 22 4 17.5 7.5 16 C7 11.5 12.5 9.5 15 12.5 C16.5 9 23.5 9 25 12.5 C27.5 9.5 33 11.5 32.5 16 C36 17.5 35 22 31.5 22 C31 27.5 9 27.5 8.5 22Z" fill="#E3F1EA" stroke="#6FA899" stroke-width="1.2" stroke-linejoin="round"/>
+      <ellipse cx="15.5" cy="18" rx="2.3" ry="2.7" fill="#1E3550"/><ellipse cx="24.5" cy="18" rx="2.3" ry="2.7" fill="#1E3550"/>
+      <circle cx="16.3" cy="17" r=".8" fill="#fff"/><circle cx="25.3" cy="17" r=".8" fill="#fff"/>
+      <path d="M18 21.6 q2 1.8 4 0" stroke="#1E3550" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <circle cx="12" cy="21" r="1.4" fill="#E8C9A8" opacity=".9"/><circle cx="28" cy="21" r="1.4" fill="#E8C9A8" opacity=".9"/>
+      <ellipse cx="14" cy="26.6" rx="2.6" ry="1.4" fill="#C3D6E6" stroke="#6F93B3" stroke-width=".8"/><ellipse cx="26" cy="26.6" rx="2.6" ry="1.4" fill="#C3D6E6" stroke="#6F93B3" stroke-width=".8"/>
+    </symbol>
+    <symbol id="estrela" viewBox="0 0 20 20"><path d="M10 18.5 C10 13 10.5 9 10 6" stroke="#7E9A5A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M10 6 C6.5 3 3 4.5 1.5 7.5 C4.5 6 7.5 6.5 10 6Z M10 6 C13.5 3 17 4.5 18.5 7.5 C15.5 6 12.5 6.5 10 6Z M10 6 C9 2.5 11 1 12.8 1.2 C11.4 2.6 10.6 4 10 6Z M10 6 C6.6 7.2 5.2 10 5.4 12.4 C6.8 10 8.2 7.8 10 6Z M10 6 C13.4 7.2 14.8 10 14.6 12.4 C13.2 10 11.8 7.8 10 6Z" fill="#9DBB7E" stroke="#7E9A5A" stroke-width=".6" stroke-linejoin="round"/></symbol>
+    <symbol id="coracao" viewBox="0 0 20 20"><path d="M10 17 C4 13 1.5 10 1.5 6.6 A4.2 4.2 0 0 1 10 5 A4.2 4.2 0 0 1 18.5 6.6 C18.5 10 16 13 10 17Z" fill="#BFDCD0" stroke="#6FA899" stroke-width="1"/></symbol>
+    <symbol id="gota" viewBox="0 0 40 30"><path d="M20 3 C26 11 30 15 30 20 a10 10 0 0 1 -20 0 C10 15 14 11 20 3Z" fill="#DCE8F1" stroke="#6F93B3" stroke-width="1.6"/></symbol>
+    <symbol id="fralda" viewBox="0 0 40 30"><path d="M5 6 H35 V12 C35 21 27 26 20 26 C13 26 5 21 5 12Z" fill="#E2EDD8" stroke="#549478" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 10 H35" stroke="#549478" stroke-width="1.4"/><circle cx="11" cy="8" r="1.4" fill="#549478"/><circle cx="29" cy="8" r="1.4" fill="#549478"/></symbol>
+  </defs>
+</svg>
+</head>
+<body>
+<div class="faixa" aria-hidden="true"></div>
+<header>
+  <div class="marca"><svg viewBox="0 0 78 40" style="width:78px;height:40px" aria-hidden="true"><use href="#estrela" x="0" y="2" width="11" height="11"/><use href="#estrela" x="62" y="0" width="9" height="9"/><use href="#ovelha" x="8" y="6" width="46" height="34"/><use href="#estrela" x="58" y="20" width="12" height="12"/></svg><h1>Miguel</h1><svg aria-hidden="true" style="width:36px;height:27px"><use href="#laco"/></svg></div><span id="idade"></span>
+  <div class="chips" id="quem"></div>
+  <button class="chip" id="btnNoite" title="Luz baixa para a madrugada">Modo noite</button>
+  <span id="relogio"></span>
+</header>
+<div id="capa" hidden><img alt=""></div>
+<div id="offline">Não consegui abrir os dados deste aparelho. Feche e abra o app de novo. Se continuar, use o navegador normal (aba anônima não guarda nada).</div>
+<nav>
+  <button data-p="hoje" class="on">Hoje</button>
+  <button data-p="agenda">Agenda e vacinas</button>
+  <button data-p="cresc">Crescimento</button>
+  <button data-p="ajustes">Ajustes</button>
+</nav>
+
+<section class="painel on" id="p-hoje">
+  <div class="grid">
+    <div>
+      <div id="ativos"></div>
+      <div class="card">
+        <h2><svg aria-hidden="true"><use href="#gota"/></svg>Mamada</h2>
+        <div class="botoes">
+          <button class="b mam" data-ev="mamada" data-d="E">Peito E<small>esquerdo</small></button>
+          <button class="b mam" data-ev="mamada" data-d="D">Peito D<small>direito</small></button>
+          <button class="b mam" id="btnMamadeira">Mamadeira<small>informar ml</small></button>
+        </div>
+      </div>
+      <div class="card secao">
+        <h2><svg aria-hidden="true"><use href="#fralda"/></svg>Fralda</h2>
+        <div class="botoes">
+          <button class="b fra" data-ev="fralda" data-d="xixi">Xixi</button>
+          <button class="b fra" data-ev="fralda" data-d="cocô">Cocô</button>
+          <button class="b fra" data-ev="fralda" data-d="xixi + cocô">Xixi + cocô</button>
+        </div>
+      </div>
+      <div class="card secao">
+        <h2><svg aria-hidden="true"><use href="#ovelha"/></svg>Sono e outros</h2>
+        <div class="botoes">
+          <button class="b son" id="btnSono"><svg aria-hidden="true"><use href="#ovelha"/></svg><span>Dormiu</span></button>
+          <button class="b out" data-ev="banho">Banho</button>
+          <button class="b out" id="btnNota">Remédio / nota</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="marco" id="marco"><svg aria-hidden="true"><use href="#ovelha"/></svg><span id="marcoTxt"></span></div>
+      <div class="card" style="margin-bottom:14px">
+        <h2><svg aria-hidden="true"><use href="#nuvi"/></svg>Insígnias de hoje</h2>
+        <div class="conq" id="conq"></div>
+        <div class="progresso"><i id="conqBarra"></i></div>
+        <div class="nota" id="conqTxt"></div>
+      </div>
+      <div class="card">
+        <h2>Últimas 24 horas</h2>
+        <div class="resumo" id="resumo"></div>
+      </div>
+      <div class="card secao">
+        <h2>Registros recentes</h2>
+        <ul class="lista" id="recentes"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="painel" id="p-agenda">
+  <div class="grid">
+    <div class="card">
+      <h2>Vacinas (calendário do PNI)</h2>
+      <div id="vacinas"></div>
+      <p class="nota" id="vacFonte"></p>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Consultas e exames</h2>
+        <ul class="lista" id="agenda"></ul>
+        <div class="linha">
+          <div><label>Data e hora</label><input type="datetime-local" id="agData"></div>
+          <div><label>O quê</label><input id="agTitulo" placeholder="Pediatra, teste do pezinho..."></div>
+          <div><label>Onde</label><input id="agLocal" placeholder="opcional"></div>
+          <div><button class="prim" id="agAdd">Adicionar</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="painel" id="p-cresc">
+  <div class="grid">
+    <div class="card">
+      <h2 id="grafTitulo">Peso</h2>
+      <div class="chips" id="grafSel" style="margin-bottom:8px"></div>
+      <div id="grafico"></div>
+      <p class="nota">Linhas: curvas da OMS para meninos (escore z −2, 0 e +2, as mesmas da Caderneta da Criança). Pontos: medidas do Miguel. Quem interpreta é a pediatra.</p>
+    </div>
+    <div class="card">
+      <h2>Nova medida</h2>
+      <div class="linha">
+        <div><label>Data</label><input type="date" id="mdData"></div>
+        <div><label>Peso (kg)</label><input type="number" step="0.005" inputmode="decimal" id="mdPeso" placeholder="3,250"></div>
+        <div><label>Comprimento (cm)</label><input type="number" step="0.1" inputmode="decimal" id="mdComp"></div>
+        <div><label>Perímetro cefálico (cm)</label><input type="number" step="0.1" inputmode="decimal" id="mdPc"></div>
+        <div><label>Onde</label><input id="mdOnde" placeholder="maternidade, pediatra..."></div>
+        <div><button class="prim" id="mdAdd">Salvar</button></div>
+      </div>
+      <ul class="lista secao" id="medidas"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="painel" id="p-ajustes">
+  <div class="card">
+    <h2>Bebê e família</h2>
+    <div class="linha">
+      <div><label>Data e hora do nascimento</label><input type="datetime-local" id="cfgNasc"></div>
+      <div><label>Data prevista do parto (se ainda não nasceu)</label><input type="date" id="cfgDppIn"></div>
+    </div>
+    <div class="linha">
+      <div><label>Nome da mãe</label><input id="cfgMae" autocomplete="off"></div>
+      <div><label>Nome do pai</label><input id="cfgPai" autocomplete="off"></div>
+    </div>
+    <div class="linha">
+      <div><label>Outras pessoas que registram (separe por vírgula)</label><input id="cfgOutros" placeholder="ex.: Vovó, Babá" autocomplete="off"></div>
+      <div><button class="prim" id="cfgSalvar">Salvar</button></div>
+    </div>
+    <p class="nota" id="cfgDpp"></p>
+  </div>
+  <div class="card secao">
+    <h2>Dados</h2>
+    <p class="nota" id="cfgOnde">Tudo fica só neste aparelho. Nada vai para a internet. Se apagar o app ou limpar os dados do navegador, os registros somem, então baixe um backup de vez em quando (e guarde no Drive ou no WhatsApp). As fotos não entram no backup.</p>
+    <p class="nota" id="cfgSync"></p>
+    <div class="linha" id="cfgFamilia" hidden><div><button class="prim" id="cfgCompartilhar">Conectar outro celular</button></div></div>
+    <div class="linha"><div><button class="sec" id="cfgBackup">Baixar backup (JSON)</button></div>
+    <div><label class="sec" style="display:inline-block;cursor:pointer">Restaurar backup<input type="file" accept="application/json,.json" id="cfgRestaurar" hidden></label></div></div>
+  </div>
+</section>
+
+<footer><svg viewBox="0 0 150 40" aria-hidden="true"><use href="#estrela" x="2" y="0" width="10" height="10"/><use href="#ovelha" x="10" y="8" width="42" height="31"/><use href="#estrela" x="66" y="4" width="16" height="16"/><use href="#ovelha" x="96" y="8" width="42" height="31"/><use href="#estrela" x="138" y="2" width="10" height="10"/></svg><span>Dúvida sobre o Miguel: ligue para a pediatra. Emergência: SAMU 192.</span></footer>
+
+<div id="festa" role="status"><div class="cartao"><div class="cena"><div class="chao"></div><div class="cerca"></div><svg class="pula" aria-hidden="true"><use href="#ovelha"/></svg></div><h3 id="festaTit"></h3><p id="festaTxt"></p></div></div>
+<div id="toast"><span id="toastTxt"></span><button id="toastDesfazer">Desfazer</button></div>
+
+<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={cfg:{},eventos:[],agenda:[],medidas:[],vac:null,oms:null,quem:null,graf:'peso'};
+const COR={mamada:'var(--mam)',fralda:'var(--fra)',sono:'var(--son)'};
+const OVELHAS='<svg viewBox="0 0 120 44" aria-hidden="true"><use href="#ovelha" x="0" y="10" width="40" height="30"/><use href="#ovelha" x="40" y="2" width="40" height="30"/><use href="#ovelha" x="80" y="12" width="40" height="30"/></svg>';
+const NOME={mamada:'Mamada',fralda:'Fralda',sono:'Sono',banho:'Banho',remedio:'Remédio',outro:'Nota',extracao:'Extração',temperatura:'Temperatura',barriga:'Tummy time',solido:'Comidinha',contracao:'Contração'};
+
+function guarda(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function le(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+function iso(d=new Date()){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+function dt(s){return new Date(s)}
+function hm(s){return dt(s).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function dur(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?`${h}h${String(m%60).padStart(2,'0')}`:`${m} min`}
+function cron(ms){const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function dataBR(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+
+async function api(met,url,corpo){
+  let r;
+  try{r=await fetch(url,{method:met,headers:{'Content-Type':'application/json'},body:corpo?JSON.stringify(corpo):undefined})}
+  catch(e){throw new Error('não consegui salvar neste aparelho')}
+  if(!r.ok){let t='';try{t=(await r.json()).erro||''}catch(e){}throw new Error('erro '+r.status+(t?': '+t:''))}
+  return r.json();
+}
+
+async function carregar(){
+  try{
+    const desde=iso(new Date(Date.now()-3*864e5));
+    const [cfg,ev,ag,md]=await Promise.all([api('GET','/api/config'),api('GET','/api/eventos?desde='+desde),api('GET','/api/agenda'),api('GET','/api/medidas')]);
+    Object.assign(st,{cfg,eventos:ev,agenda:ag,medidas:md});
+    $('#offline').style.display='none';
+    desenhar();
+  }catch(e){$('#offline').style.display='block'}
+}
+
+function quemChips(){
+  const pessoas=st.cfg.pessoas||[];
+  if(!st.quem) st.quem=le('quem')||pessoas[0];
+  $('#quem').innerHTML=pessoas.map(p=>`<button class="chip ${p===st.quem?'on':''}" data-q="${p}">${p}</button>`).join('');
+}
+
+function idade(){
+  const n=st.cfg.nascimento;
+  if(!n&&!st.cfg.dpp){$('#idade').textContent='';return}
+  if(!n){const dpp=new Date(st.cfg.dpp+'T12:00');const d=Math.ceil((dpp-new Date())/864e5);$('#idade').textContent=d>0?`DPP ${dataBR(dpp)} · faltam ${d} dias`:'Aguardando o Miguel';return}
+  const dias=Math.floor((new Date()-dt(n))/864e5);
+  const sem=Math.floor(dias/7);
+  $('#idade').textContent=dias<1?'nasceu hoje':dias<60?`${dias} dias (${sem} sem ${dias%7} d)`:(()=>{const m=Math.floor(dias/30.4375),r=Math.floor(dias%30.4375);return `${m} ${m===1?"mês":"meses"}${r?` e ${r} ${r===1?"dia":"dias"}`:""}`})();
+}
+
+function rotulo(e){
+  let t=NOME[e.tipo]||e.tipo;
+  if(e.tipo==='mamada') t+= e.detalhe==='mamadeira'?` mamadeira${e.qtd?' '+e.qtd+' ml':''}`:` peito ${e.detalhe}`;
+  else if(e.tipo==='fralda') t+=` ${e.detalhe}`;
+  else if(e.tipo==='temperatura') return `Temperatura ${String(e.qtd).replace('.',',')} °C`;
+  else if(e.tipo==='remedio') return `Remédio ${e.detalhe||''}${e.nota?' · '+e.nota:''}`;
+  else if(e.tipo==='extracao') return `Extração ${e.qtd||''} ml${e.detalhe?' · '+(e.detalhe==='ambos'?'os dois':'peito '+e.detalhe):''}${e.nota?' · '+e.nota:''}`;
+  else if(e.tipo==='solido') return `Comidinha: ${e.detalhe||''}${e.nota&&e.nota!=='sem reação'?' · '+e.nota:''}`;
+  else if(e.tipo==='barriga'||e.tipo==='contracao'){ if(e.fim) t+=` · ${dur(dt(e.fim)-dt(e.inicio))}`; return t }
+  if(e.fim && (e.tipo==='mamada'&&e.detalhe!=='mamadeira'||e.tipo==='sono')) t+=` · ${dur(dt(e.fim)-dt(e.inicio))}`;
+  if(e.nota) t+=` · ${e.nota}`;
+  return t;
+}
+
+function desenhar(){
+  quemChips(); idade();
+  const agora=Date.now(), dia=agora-864e5;
+  const ev=st.eventos;
+  // ativos (mamada/sono em andamento)
+  const abertos=ev.filter(e=>!e.fim&&(e.tipo==='sono'||(e.tipo==='mamada'&&e.detalhe!=='mamadeira')));
+  $('#ativos').innerHTML=abertos.map(e=>`
+    <div class="ativo" style="--cor:${COR[e.tipo]}">
+      <div class="ic"><svg aria-hidden="true"><use href="#${e.tipo==='sono'?'ovelha':'gota'}"/></svg></div>
+      <div><div class="nota">${e.tipo==='sono'?'Dormindo desde':'Mamando peito '+e.detalhe+' desde'} ${hm(e.inicio)}</div><div class="t" data-cron="${e.inicio}">${cron(agora-dt(e.inicio))}</div></div>
+      <div class="acoes">
+        ${e.tipo==='mamada'?`<button data-trocar="${e.id}" data-lado="${e.detalhe==='E'?'D':'E'}">Trocar p/ ${e.detalhe==='E'?'D':'E'}</button>`:''}
+        <button data-fim="${e.id}">${e.tipo==='sono'?'Acordou':'Terminar'}</button>
+      </div>
+    </div>`).join('');
+  const dormindo=abertos.find(e=>e.tipo==='sono');
+  $('#btnSono span').textContent=dormindo?'Acordou':'Dormiu';
+  $('#btnSono').dataset.aberto=dormindo?dormindo.id:'';
+  // resumo 24h
+  const r24=ev.filter(e=>dt(e.inicio)>=dia);
+  const mams=ev.filter(e=>e.tipo==='mamada').sort((a,b)=>dt(b.inicio)-dt(a.inicio));
+  const ult=mams[0];
+  const ultPeito=mams.find(e=>e.detalhe!=='mamadeira');
+  const fr=r24.filter(e=>e.tipo==='fralda');
+  const xixi=fr.filter(e=>e.detalhe.includes('xixi')).length, coco=fr.filter(e=>e.detalhe.includes('cocô')).length;
+  let sono=0; ev.filter(e=>e.tipo==='sono').forEach(e=>{const i=Math.max(dt(e.inicio),dia),f=e.fim?dt(e.fim):agora;if(f>i)sono+=f-i});
+  const ml=r24.filter(e=>e.detalhe==='mamadeira').reduce((s,e)=>s+(e.qtd||0),0);
+  $('#resumo').innerHTML=`
+    <div class="kpi"><div class="v">${ult?dur(agora-dt(ult.inicio)):'—'}</div><div class="l">desde o início da última mamada${ult?' ('+hm(ult.inicio)+')':''}</div></div>
+    <div class="kpi"><div class="v">${ultPeito?'Peito '+ultPeito.detalhe:'—'}</div><div class="l">último peito usado</div></div>
+    <div class="kpi"><div class="v">${sessoes(r24)}</div><div class="l">mamadas (troca de peito conta como uma)${ml?' · '+ml+' ml de mamadeira':''}</div></div>
+    <div class="kpi"><div class="v">${xixi} · ${coco}</div><div class="l">fraldas com xixi · com cocô</div></div>
+    <div class="kpi"><div class="v">${sono?dur(sono):'—'}</div><div class="l">de sono registrado</div></div>
+    <div class="kpi"><div class="v">${proxVacina()}</div><div class="l">próxima vacina</div></div>`;
+  // recentes
+  $('#recentes').innerHTML=ev.slice(0,14).map(e=>`
+    <li><span class="dot" style="--cor:${COR[e.tipo]||'var(--out)'}"></span><span class="h">${hm(e.inicio)}</span>
+    <span>${rotulo(e)} <span class="q">${e.quem||''}</span></span>
+    <button class="x" data-editar="${e.id}">editar</button></li>`).join('')||'<li class="vazio">'+OVELHAS+'<span>Nenhum registro ainda. Toque num botão quando o Miguel mamar, trocar ou dormir.</span></li>';
+  desenharAgenda(); desenharCresc(); ajustes();
+  if(typeof conquistas==='function'){conquistas();marco();pulsaKpis()}
+  if(window.ajudaDesenhar) ajudaDesenhar();
+}
+
+function sessoes(l){
+  const m=l.filter(e=>e.tipo==='mamada').sort((a,b)=>dt(a.inicio)-dt(b.inicio));
+  let n=0,fimAnt=null;
+  m.forEach(e=>{if(!fimAnt||dt(e.inicio)-fimAnt>10*60000)n++;fimAnt=dt(e.fim||e.inicio)});
+  return n;
+}
+function datasVacinas(){
+  if(!st.vac||!st.cfg.nascimento) return null;
+  const n=dt(st.cfg.nascimento);
+  return st.vac.idades.map(v=>{const d=new Date(n);d.setMonth(d.getMonth()+v.meses);return {...v,data:d}});
+}
+function proxVacina(){
+  const l=datasVacinas(); if(!l) return 'BCG + Hep B';
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const p=l.find(v=>v.data>=hoje); return p?dataBR(p.data).slice(0,5)+' · '+p.rotulo:'—';
+}
+
+function desenharAgenda(){
+  if(!st.vac) return;
+  const l=datasVacinas(); const hoje=new Date();hoje.setHours(0,0,0,0);
+  let marcouProx=false;
+  $('#vacinas').innerHTML=st.vac.idades.map((v,i)=>{
+    const d=l?l[i].data:null; let cls='';
+    if(d&&d<hoje) cls='passou'; else if(d&&!marcouProx){cls='prox';marcouProx=true}
+    return `<div class="vac ${cls}"><div class="d">${d?dataBR(d):v.rotulo}${d?'<br><span class="nota">'+v.rotulo+'</span>':''}</div><div>${v.vacinas.join('<br>')}</div></div>`}).join('')+
+    `<p class="nota">${st.vac.notas.join('<br>')}</p>`;
+  $('#vacFonte').innerHTML=`${st.vac.aviso}<br>Fonte: <a style="color:inherit" href="${st.vac.url}" target="_blank">${st.vac.fonte}</a>`;
+  $('#agenda').innerHTML=st.agenda.map(a=>`<li style="${a.feito?'opacity:.5':''}"><span class="h">${dataBR(dt(a.data))}<br>${hm(a.data)}</span><span>${a.titulo}${a.local?' <span class="q">· '+a.local+'</span>':''}</span>
+    <button class="x" data-feito="${a.id}" data-v="${a.feito?0:1}">${a.feito?'reabrir':'feito'}</button><button class="x" style="margin-left:0" data-apagarag="${a.id}">apagar</button></li>`).join('')||'<li class="nota">Nada marcado ainda.</li>';
+}
+
+// ---------- crescimento ----------
+const IND={peso:['Peso','kg','peso_kg'],comprimento:['Comprimento','cm','comprimento_cm'],perimetro_cefalico:['Perímetro cefálico','cm','pc_cm']};
+function zval(p,z){return p.L===0?p.M*Math.exp(p.S*z):p.M*Math.pow(1+p.L*p.S*z,1/p.L)}
+function desenharCresc(){
+  $('#grafSel').innerHTML=Object.entries(IND).map(([k,v])=>`<button class="chip ${k===st.graf?'on':''}" data-graf="${k}">${v[0]}</button>`).join('');
+  $('#medidas').innerHTML=st.medidas.slice().reverse().map(m=>`<li><span class="h">${dataBR(new Date(m.data+'T12:00'))}</span><span>${[m.peso_kg&&m.peso_kg+' kg',m.comprimento_cm&&m.comprimento_cm+' cm',m.pc_cm&&'PC '+m.pc_cm+' cm'].filter(Boolean).join(' · ')}${m.onde?' <span class="q">· '+m.onde+'</span>':''}</span><button class="x" data-apagarmd="${m.id}">apagar</button></li>`).join('');
+  if(!st.oms) return;
+  const [nome,un,campo]=IND[st.graf]; $('#grafTitulo').textContent=nome+' ('+un+')';
+  const ser=st.oms.series[st.graf];
+  const nasc=st.cfg.nascimento?dt(st.cfg.nascimento):null;
+  const pts=nasc?st.medidas.filter(m=>m[campo]).map(m=>({d:(new Date(m.data+'T12:00')-nasc)/864e5,v:m[campo]})).filter(p=>p.d>=-1):[];
+  const maxD=Math.max(120,...pts.map(p=>p.d*1.3));
+  const s=ser.filter(p=>p.dias<=maxD+31);
+  const curvas=[-2,0,2].map(z=>s.map(p=>[p.dias,zval(p,z)]));
+  const ys=curvas.flat().map(c=>c[1]).concat(pts.map(p=>p.v));
+  const y0=Math.floor(Math.min(...ys)),y1=Math.ceil(Math.max(...ys));
+  const W=640,H=340,ml=40,mb=28,mt=10,mr=10;
+  const X=d=>ml+(d/maxD)*(W-ml-mr), Y=v=>H-mb-(v-y0)/(y1-y0)*(H-mb-mt);
+  let g='';
+  const passoY=(y1-y0)>20?5:(y1-y0)>8?2:1;
+  for(let v=y0;v<=y1;v+=passoY) g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linha)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const passoM=maxD>400?3:1;
+  for(let m=0;m*30.4375<=maxD;m+=passoM) g+=`<text x="${X(m*30.4375)}" y="${H-8}" text-anchor="middle">${m}m</text>`;
+  const est=['var(--alerta)','var(--txt)','var(--alerta)'];
+  curvas.forEach((c,i)=>g+=`<polyline fill="none" stroke="${est[i]}" stroke-width="${i===1?2:1.5}" stroke-dasharray="${i===1?'':'6 4'}" opacity=".8" points="${c.filter(p=>p[0]<=maxD).map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`);
+  if(pts.length>1) g+=`<polyline fill="none" stroke="var(--mam)" stroke-width="2.5" points="${pts.map(p=>X(p.d)+','+Y(p.v)).join(' ')}"/>`;
+  pts.forEach(p=>g+=`<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="5" fill="var(--mam)"/>`);
+  $('#grafico').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Curva de ${nome}">${g}</svg>`+(nasc?'':'<p class="nota">Os pontos aparecem depois de informar o nascimento em Ajustes.</p>');
+}
+
+function ajustes(){
+  const a=$('#cfgNasc'); if(document.activeElement!==a) a.value=(st.cfg.nascimento||'').slice(0,16);
+  $('#cfgDpp').textContent=st.cfg.dpp&&!st.cfg.nascimento?'Data provável do parto: '+dataBR(new Date(st.cfg.dpp+'T12:00')):'';
+  [['#cfgDppIn',st.cfg.dpp||''],['#cfgMae',st.cfg.mae||''],['#cfgPai',st.cfg.pai||''],['#cfgOutros',(st.cfg.pessoas||[]).slice(2).join(', ')]]
+    .forEach(([q,v])=>{const i=$(q);if(document.activeElement!==i)i.value=v});
+}
+
+// ---------- ações ----------
+let ultimoId=null,toastT=null;
+function toast(txt,id){
+  ultimoId=id; $('#toastTxt').textContent=txt; const tt=$('#toast'); tt.classList.remove('on'); void tt.offsetWidth; tt.style.display=''; tt.classList.add('on');
+  $('#toastDesfazer').style.display=id?'':'none';
+  clearTimeout(toastT); toastT=setTimeout(()=>$('#toast').classList.remove('on'),6000);
+}
+async function registrar(e,msg){
+  try{const r=await api('POST','/api/eventos',{quem:st.quem,...e});vibra();comemora();toast(msg||'Registrado',r.id);st.acao=true;await carregar()}
+  catch(err){toast('Não salvou: '+err.message+'. Tente de novo.')}
+}
+
+function abrirModal(html){$('#modalCard').innerHTML=html;$('#modal').style.display='flex'}
+function fecharModal(){$('#modal').style.display='none'}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&st.cfg.configurado)fecharModal()});
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-q]'); if(!t) return;
+  const d=t.dataset;
+  if(d.q){st.quem=d.q;guarda('quem',d.q);quemChips();return}
+  if(d.p){$$('nav button').forEach(b=>b.classList.toggle('on',b===t));$$('.painel').forEach(p=>p.classList.toggle('on',p.id==='p-'+d.p));return}
+  if(d.graf){st.graf=d.graf;desenharCresc();return}
+  if(d.ev){
+    const ev={tipo:d.ev,detalhe:d.d||null};
+    if(d.ev==='fralda'||d.ev==='banho') ev.fim=iso();
+    return registrar(ev,`${NOME[d.ev]}${d.ev==='mamada'?' no peito':''}${d.d?' '+d.d:''}: registrado`);
+  }
+  if(d.trocar){await api('PATCH','/api/eventos/'+d.trocar,{fim:iso()});return registrar({tipo:'mamada',detalhe:d.lado},'Trocou para o peito '+d.lado)}
+  if(d.fim){await api('PATCH','/api/eventos/'+d.fim,{fim:iso()});toast('Encerrado');return carregar()}
+  if(d.editar) return editar(+d.editar);
+  if(d.feito){await api('PATCH','/api/agenda/'+d.feito,{feito:+d.v});return carregar()}
+  if(d.apagarag){await api('DELETE','/api/agenda/'+d.apagarag);return carregar()}
+  if(d.apagarmd){await api('DELETE','/api/medidas/'+d.apagarmd);return carregar()}
+});
+
+$('#btnSono').onclick=async()=>{
+  const id=$('#btnSono').dataset.aberto;
+  if(id){await api('PATCH','/api/eventos/'+id,{fim:iso()});toast('Acordou');return carregar()}
+  registrar({tipo:'sono'},'Dormiu');
+};
+$('#btnMamadeira').onclick=()=>{
+  abrirModal(`<h2>Mamadeira</h2><div class="ml">${[20,30,40,60,80,90,120,150].map(v=>`<button class="sec" data-ml="${v}">${v}</button>`).join('')}</div>
+    <label>Outro valor (ml)</label><input type="number" inputmode="numeric" id="mlOutro">
+    <label>Leite</label><select id="mlTipo"><option>materno ordenhado</option><option>fórmula</option></select>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="prim" id="mlOk">Salvar</button><button class="sec" onclick="fecharModal()">Cancelar</button></div>`);
+  let v=null;
+  $('#modalCard').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){v=+b.dataset.ml;$$('[data-ml]').forEach(x=>x.classList.toggle('prim',x===b))}};
+  $('#mlOk').onclick=()=>{const q=+$('#mlOutro').value||v;fecharModal();registrar({tipo:'mamada',detalhe:'mamadeira',qtd:q||null,nota:$('#mlTipo').value,fim:iso()},'Mamadeira registrada')};
+};
+$('#btnNota').onclick=()=>{
+  abrirModal(`<h2>Remédio ou nota</h2><label>Tipo</label><select id="ntTipo"><option value="remedio">Remédio</option><option value="outro">Nota</option></select>
+  <label>O quê</label><input id="ntTxt" placeholder="ex.: vitamina D, 1 gota">
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="prim" id="ntOk">Salvar</button><button class="sec" onclick="fecharModal()">Cancelar</button></div>`);
+  $('#ntOk').onclick=()=>{const t=$('#ntTxt').value.trim();if(!t)return;fecharModal();registrar({tipo:$('#ntTipo').value,nota:t,fim:iso()},'Anotado')};
+};
+function editar(id){
+  const e=st.eventos.find(x=>x.id===id); if(!e) return;
+  abrirModal(`<h2>${rotulo(e)}</h2>
+   <label>Início</label><input type="datetime-local" id="edIni" value="${e.inicio.slice(0,16)}">
+   ${e.fim?`<label>Fim</label><input type="datetime-local" id="edFim" value="${e.fim.slice(0,16)}">`:''}
+   <label>Nota</label><input id="edNota" value="${(e.nota||'').replace(/"/g,'&quot;')}">
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="prim" id="edOk">Salvar</button><button class="sec" onclick="fecharModal()">Cancelar</button><button class="sec" id="edDel" style="margin-left:auto;color:var(--perigo)">Apagar</button></div>`);
+  $('#edOk').onclick=async()=>{const c={inicio:$('#edIni').value+':00',nota:$('#edNota').value||null};if($('#edFim'))c.fim=$('#edFim').value+':00';await api('PATCH','/api/eventos/'+id,c);fecharModal();carregar()};
+  $('#edDel').onclick=async()=>{await api('DELETE','/api/eventos/'+id);fecharModal();toast('Apagado');carregar()};
+}
+$('#toastDesfazer').onclick=async()=>{if(ultimoId){await api('DELETE','/api/eventos/'+ultimoId);ultimoId=null;$('#toast').classList.remove('on');carregar()}};
+
+$('#agAdd').onclick=async()=>{const d=$('#agData').value,t=$('#agTitulo').value.trim();if(!d||!t)return;await api('POST','/api/agenda',{data:d+':00',titulo:t,local:$('#agLocal').value||null});$('#agTitulo').value=$('#agLocal').value='';carregar()};
+$('#mdAdd').onclick=async()=>{const n=x=>{const v=parseFloat(String($(x).value).replace(',','.'));return isNaN(v)?null:v};const d=$('#mdData').value;if(!d)return;
+  await api('POST','/api/medidas',{data:d,peso_kg:n('#mdPeso'),comprimento_cm:n('#mdComp'),pc_cm:n('#mdPc'),onde:$('#mdOnde').value||null});['#mdPeso','#mdComp','#mdPc','#mdOnde'].forEach(x=>$(x).value='');carregar()};
+function familia(mae,pai,outros){mae=mae.trim()||'Mãe';pai=pai.trim()||'Pai';return {mae,pai,pessoas:[mae,pai,...outros.split(',').map(x=>x.trim()).filter(Boolean)]}}
+$('#cfgSalvar').onclick=async()=>{const v=$('#cfgNasc').value;
+  await api('POST','/api/config',{nascimento:v||null,dpp:$('#cfgDppIn').value||st.cfg.dpp||null,...familia($('#cfgMae').value,$('#cfgPai').value,$('#cfgOutros').value)});
+  st.quem=null;toast('Salvo');carregar()};
+$('#cfgBackup').onclick=async()=>{const d=await appLocal.exportar();const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=`miguel-backup-${iso().slice(0,10)}.json`;a.click()};
+$('#cfgRestaurar').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!confirmar('Restaurar o backup substitui os registros deste aparelho. Continuar?'))return;
+    await api('POST','/api/importar',d);toast('Backup restaurado');carregar()}catch(x){toast('Arquivo de backup inválido')}e.target.value=''};
+window.aoSincronizar=()=>{carregar();if(window.carregarExtras)carregarExtras()};
+function statusSync(){const e=appLocal.estado;
+  $('#cfgSync').textContent=!appLocal.sincroniza?'':e.sync==='ok'?'Sincronizado entre os celulares da família.':e.sync==='erro'?'Sem sincronizar agora (sem internet ou erro). Os registros ficam guardados e sobem quando der.':'Conectando…';
+  $('#cfgFamilia').hidden=!appLocal.sincroniza}
+setInterval(statusSync,3000);statusSync();
+if(appLocal.sincroniza)$('#cfgOnde').textContent='Os registros ficam neste aparelho e na conta Google de vocês (Firebase), sincronizados entre os celulares da família. Ninguém mais tem acesso. Um backup de vez em quando não faz mal.';
+$('#cfgCompartilhar').onclick=async()=>{const l=appLocal.linkFamilia();if(!l)return;
+  const t='Abra este link no Safari do seu iPhone e toque em Compartilhar > Adicionar à Tela de Início: ';
+  try{if(navigator.share){await navigator.share({title:'App do Miguel',text:t,url:l});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(l);toast('Link copiado. Mande para o outro celular.')}catch(e){abrirModal(`<h2>Link da família</h2><p class="nota">${t}</p><input value="${l}" readonly onclick="this.select()"><div class="mbotoes"><button class="prim" onclick="fecharModal()">Ok</button></div>`)}};
+function confirmar(t){return window.confirm(t)}
+function boasVindas(){
+  abrirModal(`<h2>Bem-vindos ao app do Miguel</h2><p class="nota">Três dados e pronto. Dá para mudar depois em Ajustes.</p>
+   <label>O Miguel já nasceu?</label><div class="ml" style="grid-template-columns:1fr 1fr"><button class="sec prim" data-bv="sim">Já nasceu</button><button class="sec" data-bv="nao">Ainda não</button></div>
+   <div id="bvNasc"><label>Data e hora do nascimento</label><input type="datetime-local" id="bvData"></div>
+   <div id="bvDpp" hidden><label>Data prevista do parto</label><input type="date" id="bvPrev"></div>
+   <div class="linha"><div><label>Nome da mãe</label><input id="bvMae" autocomplete="off"></div><div><label>Nome do pai</label><input id="bvPai" autocomplete="off"></div></div>
+   <label>Mais alguém vai registrar? (opcional, separe por vírgula)</label><input id="bvOutros" placeholder="ex.: Vovó, Babá" autocomplete="off">
+   <div class="mbotoes"><button class="prim" id="bvOk">Começar</button></div>`);
+  let nasceu=true;
+  $('#modalCard').onclick=e=>{const b=e.target.closest('[data-bv]');if(!b)return;nasceu=b.dataset.bv==='sim';$$('[data-bv]').forEach(x=>x.classList.toggle('prim',x===b));$('#bvNasc').hidden=!nasceu;$('#bvDpp').hidden=nasceu};
+  $('#bvOk').onclick=async()=>{const n=$('#bvData').value,p=$('#bvPrev').value;
+    if(nasceu&&!n)return toast('Informe a data de nascimento');if(!nasceu&&!p)return toast('Informe a data prevista');
+    await api('POST','/api/config',{nascimento:nasceu?n:null,dpp:nasceu?null:p,configurado:true,...familia($('#bvMae').value,$('#bvPai').value,$('#bvOutros').value)});
+    $('#modalCard').onclick=null;fecharModal();st.quem=null;carregar()};
+}
+$('#btnNoite').onclick=()=>{document.body.classList.toggle('noite');guarda('noite',document.body.classList.contains('noite')?'1':'')};
+if(le('noite')) document.body.classList.add('noite');
+$('#mdData').value=new Date().toISOString().slice(0,10);
+
+function tique(){
+  $('#relogio').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $$('[data-cron]').forEach(el=>el.textContent=cron(Date.now()-dt(el.dataset.cron)));
+}
+setInterval(tique,1000); tique();
+setInterval(carregar,15000);
+
+// ---------- toque, partículas e conquistas ----------
+let ultimoToque={x:innerWidth/2,y:innerHeight/2,el:null};
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.b,.prim,.ativo button'); ultimoToque={x:e.clientX,y:e.clientY,el:b};
+  if(!b||calmo) return;
+  const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.2, o=document.createElement('span');
+  o.className='onda'; o.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  if(getComputedStyle(b).position==='static') b.style.position='relative';
+  b.appendChild(o); setTimeout(()=>o.remove(),650);
+},{passive:true});
+function vibra(ms=14){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function particulas(x,y,n=14,tipos=['estrela','coracao']){
+  if(calmo) return;
+  for(let i=0;i<n;i++){
+    const t=tipos[i%tipos.length], el=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    el.setAttribute('class','particula'); el.innerHTML=`<use href="#${t}"/>`;
+    const tam=t==='ovelha'?34:14+Math.random()*12; el.style.width=tam+'px'; el.style.height=tam+'px';
+    document.body.appendChild(el);
+    const ang=Math.random()*Math.PI*2, dist=60+Math.random()*90, dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist-40;
+    el.animate([{transform:`translate(${x-tam/2}px,${y-tam/2}px) scale(.3) rotate(0)`,opacity:1},
+      {transform:`translate(${x+dx-tam/2}px,${y+dy-tam/2}px) scale(1) rotate(${(Math.random()-.5)*160}deg)`,opacity:1,offset:.6},
+      {transform:`translate(${x+dx*1.15-tam/2}px,${y+dy+70-tam/2}px) scale(.8) rotate(${(Math.random()-.5)*260}deg)`,opacity:0}],
+      {duration:900+Math.random()*400,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>el.remove();
+  }
+}
+function comemora(){
+  const b=ultimoToque.el;
+  if(b&&b.classList.contains('b')){b.classList.remove('ok');void b.offsetWidth;b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1600)}
+  particulas(ultimoToque.x,ultimoToque.y,10);
+}
+function hojeIni(){const d=new Date();d.setHours(0,0,0,0);return d}
+const CONQ=[
+  {id:'primeiro',nome:'Bom dia, Miguel',txt:'Primeiro registro do dia',ic:'nuvi',ok:h=>h.length>0},
+  {id:'madrugada',nome:'Madrugada vencida',txt:'Cuidou dele entre meia-noite e 6h',ic:'ovelha',ok:h=>h.some(e=>dt(e.inicio).getHours()<6)},
+  {id:'equipe',nome:'Trabalho em equipe',txt:'Duas pessoas registraram hoje',ic:'coracao',ok:h=>new Set(h.map(e=>e.quem).filter(Boolean)).size>=2},
+  {id:'banho',nome:'Banho tomado',txt:'Banho registrado hoje',ic:'gota',ok:h=>h.some(e=>e.tipo==='banho')},
+  {id:'completo',nome:'Dia bem anotado',txt:'Mamada, fralda e sono registrados',ic:'laco',ok:h=>['mamada','fralda','sono'].every(t=>h.some(e=>e.tipo===t))},
+];
+st.conq=null; st.acao=false;
+function conquistas(){
+  const ini=hojeIni(), h=st.eventos.filter(e=>dt(e.inicio)>=ini);
+  const fz=window.faseAtual?faseAtual():'rn', LISTA=CONQ.filter(c=>!c.fases||c.fases.includes(fz));
+  const on=new Set(LISTA.filter(c=>c.ok(h)).map(c=>c.id));
+  const novos=st.conq&&st.acao?[...on].filter(id=>!st.conq.has(id)):[];
+  $('#conq').innerHTML=LISTA.map(c=>`<div class="selo ${on.has(c.id)?'on':''} ${novos.includes(c.id)?'novo':''}" title="${c.txt}"><svg aria-hidden="true"><use href="#${c.ic}"/></svg>${c.nome}</div>`).join('');
+  $('#conqBarra').style.width=(on.size/LISTA.length*100)+'%';
+  $('#conqTxt').textContent=on.size===LISTA.length?'Todas as insígnias de hoje! O time do Miguel subiu de nível.':`${on.size} de ${LISTA.length} hoje. Cada registro ajuda a pediatra a conhecer o Miguel.`;
+  st.conq=on; st.acao=false;
+  if(novos.length){const c=CONQ.find(x=>x.id===novos[novos.length-1]);setTimeout(()=>festa('Nova insígnia!',c.nome+': '+c.txt.toLowerCase()),500)}
+}
+function festa(tit,txt){
+  $('#festaTit').textContent=tit; $('#festaTxt').textContent=txt;
+  const f=$('#festa'); f.classList.add('on'); vibra([18,60,18]);
+  particulas(innerWidth/2,innerHeight/2-60,22,['estrela','nuvi','estrela','ovelha']);
+  clearTimeout(festa.t); festa.t=setTimeout(()=>f.classList.remove('on'),2800);
+}
+$('#festa').addEventListener('click',()=>$('#festa').classList.remove('on'));
+// marcos de vida: 1 dia, 1 semana, 2 semanas, 1 mês, 2 meses, ...
+function marco(){
+  const el=$('#marco'); const n=st.cfg.nascimento; if(!n){el.classList.remove('on');return}
+  const nasc=dt(n), hoje=hojeIni(), d=Math.round((hoje-new Date(nasc.getFullYear(),nasc.getMonth(),nasc.getDate()))/864e5);
+  const meses=(hoje.getFullYear()-nasc.getFullYear())*12+hoje.getMonth()-nasc.getMonth();
+  let t=null;
+  if(d===0) t='Bem-vindo ao mundo, Miguel!';
+  else if(d===1) t='O Miguel completa 1 dia hoje!';
+  else if(d===7) t='Primeira semana do Miguel!';
+  else if(d===14) t='Duas semanas de Miguel!';
+  else if(d>20&&hoje.getDate()===nasc.getDate()&&meses>0) t=`O Miguel faz ${meses} ${meses===1?'mês':'meses'} hoje!`;
+  if(!t){el.classList.remove('on');return}
+  $('#marcoTxt').textContent=t;
+  if(!el.classList.contains('on')){el.classList.add('on');
+    const k='marco-'+hoje.toISOString().slice(0,10); if(!le(k)){guarda(k,'1');setTimeout(()=>festa('Que dia especial!',t),800)}}
+}
+// números do resumo pulsam quando mudam
+const valoresAnt={};
+function pulsaKpis(){$$('#resumo .kpi').forEach((k,i)=>{const v=k.querySelector('.v');if(valoresAnt[i]!==undefined&&valoresAnt[i]!==v.textContent){v.classList.add('mudou');setTimeout(()=>v.classList.remove('mudou'),700)}valoresAnt[i]=v.textContent})}
+
+// Funciona sem internet depois da primeira abertura (sw.js guarda os arquivos do app).
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+Promise.all([fetch('vacinas.json').then(r=>r.json()),fetch('oms.json').then(r=>r.json())]).then(([v,o])=>{st.vac=v;st.oms=o;desenhar()}).catch(()=>{});
+carregar().then(()=>{if(!st.cfg.configurado)boasVindas()});
+</script>
+<script src="ajuda.js"></script>
+<script src="fases.js"></script>
+</body>
+</html>
