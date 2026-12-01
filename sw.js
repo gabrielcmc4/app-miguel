@@ -1,5 +1,5 @@
 // Guarda os arquivos do app no aparelho para funcionar sem internet.
-const VERSAO='miguel-v2';
+const VERSAO='miguel-v3';
 const ARQUIVOS=['./',
   './ajuda.css',
   './ajuda.js',

@@ -606,19 +606,14 @@ $('#cfgCompartilhar').onclick=async()=>{const l=appLocal.linkFamilia();if(!l)ret
   try{await navigator.clipboard.writeText(l);toast('Link copiado. Mande para o outro celular.')}catch(e){abrirModal(`<h2>Link da família</h2><p class="nota">${t}</p><input value="${l}" readonly onclick="this.select()"><div class="mbotoes"><button class="prim" onclick="fecharModal()">Ok</button></div>`)}};
 function confirmar(t){return window.confirm(t)}
 function boasVindas(){
-  abrirModal(`<h2>Bem-vindos ao app do Miguel</h2><p class="nota">Três dados e pronto. Dá para mudar depois em Ajustes.</p>
-   <label>O Miguel já nasceu?</label><div class="ml" style="grid-template-columns:1fr 1fr"><button class="sec prim" data-bv="sim">Já nasceu</button><button class="sec" data-bv="nao">Ainda não</button></div>
-   <div id="bvNasc"><label>Data e hora do nascimento</label><input type="datetime-local" id="bvData"></div>
-   <div id="bvDpp" hidden><label>Data prevista do parto</label><input type="date" id="bvPrev"></div>
-   <div class="linha"><div><label>Nome da mãe</label><input id="bvMae" autocomplete="off"></div><div><label>Nome do pai</label><input id="bvPai" autocomplete="off"></div></div>
+  // Miguel nasceu em 09/10/2026 (meio-dia como horário padrão; dá para ajustar em Ajustes).
+  abrirModal(`<h2>Bem-vindos ao app do Miguel</h2><p class="nota">Só os nomes de vocês, para saber quem registrou cada coisa. Dá para mudar depois em Ajustes.</p>
+   <div class="linha"><div><label>Nome da mãe</label><input id="bvMae" value="Nana" autocomplete="off"></div><div><label>Nome do pai</label><input id="bvPai" autocomplete="off"></div></div>
    <label>Mais alguém vai registrar? (opcional, separe por vírgula)</label><input id="bvOutros" placeholder="ex.: Vovó, Babá" autocomplete="off">
    <div class="mbotoes"><button class="prim" id="bvOk">Começar</button></div>`);
-  let nasceu=true;
-  $('#modalCard').onclick=e=>{const b=e.target.closest('[data-bv]');if(!b)return;nasceu=b.dataset.bv==='sim';$$('[data-bv]').forEach(x=>x.classList.toggle('prim',x===b));$('#bvNasc').hidden=!nasceu;$('#bvDpp').hidden=nasceu};
-  $('#bvOk').onclick=async()=>{const n=$('#bvData').value,p=$('#bvPrev').value;
-    if(nasceu&&!n)return toast('Informe a data de nascimento');if(!nasceu&&!p)return toast('Informe a data prevista');
-    await api('POST','/api/config',{nascimento:nasceu?n:null,dpp:nasceu?null:p,configurado:true,...familia($('#bvMae').value,$('#bvPai').value,$('#bvOutros').value)});
-    $('#modalCard').onclick=null;fecharModal();st.quem=null;carregar()};
+  $('#bvOk').onclick=async()=>{
+    await api('POST','/api/config',{nascimento:'2026-10-09T12:00',dpp:null,configurado:true,...familia($('#bvMae').value,$('#bvPai').value,$('#bvOutros').value)});
+    fecharModal();st.quem=null;carregar()};
 }
 $('#btnNoite').onclick=()=>{document.body.classList.toggle('noite');guarda('noite',document.body.classList.contains('noite')?'1':'')};
 if(le('noite')) document.body.classList.add('noite');
