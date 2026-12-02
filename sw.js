@@ -1,9 +1,13 @@
 // Guarda os arquivos do app no aparelho para funcionar sem internet.
-const VERSAO='miguel-v3';
+const VERSAO='miguel-v4';
 const ARQUIVOS=['./',
   './ajuda.css',
   './ajuda.js',
   './apple-touch-icon.png',
+  './icone-512.png',
+  './img/aquarela-cabeca.png',
+  './img/aquarela-inteiro.png',
+  './img/aquarela-dormindo.png',
   './fases.css',
   './fases.js',
   './firebase-config.js',
