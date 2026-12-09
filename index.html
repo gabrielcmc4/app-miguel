@@ -19,6 +19,10 @@
 @font-face{font-family:"Lato";src:url(fonts/Lato-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Lato";src:url(fonts/Lato-900.woff2) format("woff2");font-weight:900;font-display:swap}
 /* App do Miguel: tudo fica no próprio aparelho (local-api.js). */
+/* bichinho do cabeçalho: dorme quando os pais tocam em Dormiu e acorda em Acordou */
+.mascote use{transition:opacity .9s ease}.mascote .dorme{opacity:0}
+body.dormindo .mascote .dorme{opacity:1}body.dormindo .mascote .acorda{opacity:0}
+#btnSono svg use{transition:opacity .6s}
 :root{
   --bg:#E6F0EA; --card:#FFFEFA; --card2:#EEF5F0; --txt:#1F2E55; --mut:#55657A; --linha:#DCE6E0;
   --salvia:#6FA899; --rosa:#BFDCD0; --rosa-antigo:#24386A; --rosa-txt:#3E5C8E; --madeira:#C2A585;
@@ -160,6 +164,7 @@ body.noite svg use, body.noite .marca svg, body.noite .b svg{filter:brightness(.
   <defs>
     <symbol id="laco" viewBox="0 0 259 360"><image href="img/aquarela-cabeca.png" width="259" height="360"/></symbol>
     <symbol id="ovelha" viewBox="0 0 257 360"><image href="img/aquarela-inteiro.png" width="257" height="360"/></symbol>
+    <symbol id="ovelha-dorme" viewBox="0 0 306 360"><image href="img/aquarela-dormindo.png" width="306" height="360"/></symbol>
     <symbol id="nuvi" viewBox="0 0 40 30">
       <path d="M20 2.5 l1.4 3 3.2 .4 -2.4 2.2 .6 3.2 -2.8 -1.6 -2.8 1.6 .6 -3.2 -2.4 -2.2 3.2 -.4z" fill="#EADF97" stroke="#CDBE6A" stroke-width=".8" stroke-linejoin="round"/>
       <path d="M20 11 v-1.5" stroke="#9C7A55" stroke-width="1"/>
@@ -180,7 +185,7 @@ body.noite svg use, body.noite .marca svg, body.noite .b svg{filter:brightness(.
 <body>
 <div class="faixa" aria-hidden="true"></div>
 <header>
-  <div class="marca"><svg viewBox="0 0 78 40" style="width:78px;height:40px" aria-hidden="true"><use href="#estrela" x="0" y="2" width="11" height="11"/><use href="#estrela" x="62" y="0" width="9" height="9"/><use href="#ovelha" x="8" y="6" width="46" height="34"/><use href="#estrela" x="58" y="20" width="12" height="12"/></svg><h1>Miguel</h1><svg aria-hidden="true" style="width:36px;height:27px"><use href="#laco"/></svg></div><span id="idade"></span>
+  <div class="marca"><svg viewBox="0 0 78 40" style="width:78px;height:40px" aria-hidden="true"><use href="#estrela" x="0" y="2" width="11" height="11"/><use href="#estrela" x="62" y="0" width="9" height="9"/><g class="mascote"><use class="acorda" href="#ovelha" x="8" y="6" width="46" height="34"/><use class="dorme" href="#ovelha-dorme" x="8" y="6" width="46" height="34"/></g><use href="#estrela" x="58" y="20" width="12" height="12"/></svg><h1>Miguel</h1><svg aria-hidden="true" style="width:36px;height:27px"><use href="#laco"/></svg></div><span id="idade"></span>
   <div class="chips" id="quem"></div>
   <button class="chip" id="btnNoite" title="Luz baixa para a madrugada">Modo noite</button>
   <span id="relogio"></span>
@@ -360,7 +365,7 @@ async function carregar(){
 function quemChips(){
   const pessoas=st.cfg.pessoas||[];
   if(!st.quem) st.quem=le('quem')||pessoas[0];
-  $('#quem').innerHTML=pessoas.map(p=>`<button class="chip ${p===st.quem?'on':''}" data-q="${p}">${p}</button>`).join('');
+  $('#quem').innerHTML=pessoas.map(p=>`<button class="chip ${p===st.quem?'on':''}" data-q="${escH(p)}">${escH(p)}</button>`).join('');
 }
 
 function idade(){
@@ -372,7 +377,9 @@ function idade(){
   $('#idade').textContent=dias<1?'nasceu hoje':dias<60?`${dias} dias (${sem} sem ${dias%7} d)`:(()=>{const m=Math.floor(dias/30.4375),r=Math.floor(dias%30.4375);return `${m} ${m===1?"mês":"meses"}${r?` e ${r} ${r===1?"dia":"dias"}`:""}`})();
 }
 
-function rotulo(e){
+const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rotulo(e){return escH(rotuloTxt(e))}
+function rotuloTxt(e){
   let t=NOME[e.tipo]||e.tipo;
   if(e.tipo==='mamada') t+= e.detalhe==='mamadeira'?` mamadeira${e.qtd?' '+e.qtd+' ml':''}`:` peito ${e.detalhe}`;
   else if(e.tipo==='fralda') t+=` ${e.detalhe}`;
@@ -394,7 +401,7 @@ function desenhar(){
   const abertos=ev.filter(e=>!e.fim&&(e.tipo==='sono'||(e.tipo==='mamada'&&e.detalhe!=='mamadeira')));
   $('#ativos').innerHTML=abertos.map(e=>`
     <div class="ativo" style="--cor:${COR[e.tipo]}">
-      <div class="ic"><svg aria-hidden="true"><use href="#${e.tipo==='sono'?'ovelha':'gota'}"/></svg></div>
+      <div class="ic"><svg aria-hidden="true"><use href="#${e.tipo==='sono'?'ovelha-dorme':'gota'}"/></svg></div>
       <div><div class="nota">${e.tipo==='sono'?'Dormindo desde':'Mamando peito '+e.detalhe+' desde'} ${hm(e.inicio)}</div><div class="t" data-cron="${e.inicio}">${cron(agora-dt(e.inicio))}</div></div>
       <div class="acoes">
         ${e.tipo==='mamada'?`<button data-trocar="${e.id}" data-lado="${e.detalhe==='E'?'D':'E'}">Trocar p/ ${e.detalhe==='E'?'D':'E'}</button>`:''}
@@ -404,6 +411,8 @@ function desenhar(){
   const dormindo=abertos.find(e=>e.tipo==='sono');
   $('#btnSono span').textContent=dormindo?'Acordou':'Dormiu';
   $('#btnSono').dataset.aberto=dormindo?dormindo.id:'';
+  document.body.classList.toggle('dormindo',!!dormindo);
+  $('#btnSono use').setAttribute('href',dormindo?'#ovelha-dorme':'#ovelha');
   // resumo 24h
   const r24=ev.filter(e=>dt(e.inicio)>=dia);
   const mams=ev.filter(e=>e.tipo==='mamada').sort((a,b)=>dt(b.inicio)-dt(a.inicio));
@@ -423,7 +432,7 @@ function desenhar(){
   // recentes
   $('#recentes').innerHTML=ev.slice(0,14).map(e=>`
     <li><span class="dot" style="--cor:${COR[e.tipo]||'var(--out)'}"></span><span class="h">${hm(e.inicio)}</span>
-    <span>${rotulo(e)} <span class="q">${e.quem||''}</span></span>
+    <span>${rotulo(e)} <span class="q">${escH(e.quem||'')}</span></span>
     <button class="x" data-editar="${e.id}">editar</button></li>`).join('')||'<li class="vazio">'+OVELHAS+'<span>Nenhum registro ainda. Toque num botão quando o Miguel mamar, trocar ou dormir.</span></li>';
   desenharAgenda(); desenharCresc(); ajustes();
   if(typeof conquistas==='function'){conquistas();marco();pulsaKpis()}
@@ -457,7 +466,7 @@ function desenharAgenda(){
     return `<div class="vac ${cls}"><div class="d">${d?dataBR(d):v.rotulo}${d?'<br><span class="nota">'+v.rotulo+'</span>':''}</div><div>${v.vacinas.join('<br>')}</div></div>`}).join('')+
     `<p class="nota">${st.vac.notas.join('<br>')}</p>`;
   $('#vacFonte').innerHTML=`${st.vac.aviso}<br>Fonte: <a style="color:inherit" href="${st.vac.url}" target="_blank">${st.vac.fonte}</a>`;
-  $('#agenda').innerHTML=st.agenda.map(a=>`<li style="${a.feito?'opacity:.5':''}"><span class="h">${dataBR(dt(a.data))}<br>${hm(a.data)}</span><span>${a.titulo}${a.local?' <span class="q">· '+a.local+'</span>':''}</span>
+  $('#agenda').innerHTML=st.agenda.map(a=>`<li style="${a.feito?'opacity:.5':''}"><span class="h">${dataBR(dt(a.data))}<br>${hm(a.data)}</span><span>${escH(a.titulo)}${a.local?' <span class="q">· '+escH(a.local)+'</span>':''}</span>
     <button class="x" data-feito="${a.id}" data-v="${a.feito?0:1}">${a.feito?'reabrir':'feito'}</button><button class="x" style="margin-left:0" data-apagarag="${a.id}">apagar</button></li>`).join('')||'<li class="nota">Nada marcado ainda.</li>';
 }
 
@@ -466,7 +475,7 @@ const IND={peso:['Peso','kg','peso_kg'],comprimento:['Comprimento','cm','comprim
 function zval(p,z){return p.L===0?p.M*Math.exp(p.S*z):p.M*Math.pow(1+p.L*p.S*z,1/p.L)}
 function desenharCresc(){
   $('#grafSel').innerHTML=Object.entries(IND).map(([k,v])=>`<button class="chip ${k===st.graf?'on':''}" data-graf="${k}">${v[0]}</button>`).join('');
-  $('#medidas').innerHTML=st.medidas.slice().reverse().map(m=>`<li><span class="h">${dataBR(new Date(m.data+'T12:00'))}</span><span>${[m.peso_kg&&m.peso_kg+' kg',m.comprimento_cm&&m.comprimento_cm+' cm',m.pc_cm&&'PC '+m.pc_cm+' cm'].filter(Boolean).join(' · ')}${m.onde?' <span class="q">· '+m.onde+'</span>':''}</span><button class="x" data-apagarmd="${m.id}">apagar</button></li>`).join('');
+  $('#medidas').innerHTML=st.medidas.slice().reverse().map(m=>`<li><span class="h">${dataBR(new Date(m.data+'T12:00'))}</span><span>${[m.peso_kg&&m.peso_kg+' kg',m.comprimento_cm&&m.comprimento_cm+' cm',m.pc_cm&&'PC '+m.pc_cm+' cm'].filter(Boolean).join(' · ')}${m.onde?' <span class="q">· '+escH(m.onde)+'</span>':''}</span><button class="x" data-apagarmd="${m.id}">apagar</button></li>`).join('');
   if(!st.oms) return;
   const [nome,un,campo]=IND[st.graf]; $('#grafTitulo').textContent=nome+' ('+un+')';
   const ser=st.oms.series[st.graf];

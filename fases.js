@@ -4,7 +4,9 @@
 // Fontes conferidas em 29/11/2026: Caderneta da Criança 6ª ed. (marcos), Caderneta Brasileira da Gestante 2026,
 // CDC Hear Her (sinais de alerta maternos, 2024), rBLH/Fiocruz (armazenamento do leite), AAP HealthyChildren
 // "Back to sleep, tummy to play" (09/2026), SBP Guia Prático nº 162 (alimentação complementar, 07/2024),
-// SBP "Febre: cuidado com a febrefobia".
+// SBP Documento Científico nº 206 (maio/2025): febre = axilar >= 37,5 °C.
+// Vacinas da gestação conferidas em 02/12/2026: MS, Calendário Técnico Nacional de Vacinação, Gestante (atualizado em
+// 30/01/2026): dTpa a partir de 20 sem, VSR a partir de 28 sem (1 dose por gestação), influenza, hepatite B e COVID-19.
 (function(){
 const H=36e5, D=864e5;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -33,7 +35,8 @@ window.faseAtual=fase;
 
 // Ordem dos cartões em cada fase. "c" = compacto (botões menores). O que não aparece fica escondido.
 const LAYOUT={
-  gestacao:{esq:['c-gestacao','c-contracoes','c-mala','c-preparo'],dir:['c-pais','c-fotos','c-guia','c-alerta-gest']},
+  gestacao:{esq:['c-gestacao','c-enxoval','c-preparo','c-mala','c-contracoes'],dir:['c-pais','c-vacinas-gest','c-fotos','c-guia','c-alerta-gest']},
+  gestacao_fim:{esq:['c-gestacao','c-contracoes','c-mala','c-enxoval','c-preparo'],dir:['c-pais','c-fotos','c-guia','c-alerta-gest','c-vacinas-gest']},  // a partir de 35 semanas
   rn:{esq:['ativos','c-alerta-mamada','c-mamada','c-fralda','c-sono','c-barriga','c-saude','c-leite'],dir:['marco','c-resumo','c-conq','c-guia','c-recentes','c-marcos','c-pais','c-fotos']},
   m1:{esq:['ativos','c-alerta-mamada','c-mamada','c-sono','c-fralda','c-barriga','c-saude','c-leite'],dir:['marco','c-acordada','c-resumo','c-marcos','c-conq','c-guia','c-recentes','c-fotos','c-pais']},
   m3:{esq:['ativos','c-sono','c-mamada','c-barriga','c-marcos','c-fralda:c','c-saude','c-leite'],dir:['marco','c-acordada','c-resumo','c-conq','c-fotos','c-guia','c-recentes','c-pais']},
@@ -63,8 +66,8 @@ card('c-saude','Saúde','coracao',`<div class="botoes"><button class="b sau" id=
 card('c-leite','Extração de leite','gota',`<div class="botoes"><button class="b mam" id="btnExtr">Extração<small>informar ml</small></button><button class="b mam" id="btnEstoque">Estoque<small id="estoqueResumo"></small></button></div><div id="estoqueLista"></div>`);
 card('c-barriga','Tummy time','ovelha',`<p class="nota">Barriga para baixo, acordado e com alguém olhando. Comece com 3 a 5 minutos, 2 a 3 vezes ao dia, e vá aumentando até 15 a 30 minutos por dia por volta de 7 semanas (AAP).</p><div class="barriga"><button class="prim grande" id="btnBarriga">Começar</button><div><b id="barrigaHoje">0 min</b><span class="nota">hoje</span></div><div class="progresso" style="flex:1"><i id="barrigaBarra"></i></div></div>`);
 card('c-acordada','','',`<div class="acordada"><svg aria-hidden="true"><use href="#ovelha"/></svg><div><span class="nota">Acordado há</span><b id="acordadaT">—</b></div><p class="nota" id="acordadaNota"></p></div>`,'mini');
-card('c-marcos','Marcos do desenvolvimento','estrela','<div id="marcosLista"></div><p class="nota fonte-m">Caderneta da Criança (Ministério da Saúde, 6ª ed.). Cada bebê tem seu ritmo: se no fim da faixa faltar algum, converse com a pediatra.</p>');
-card('c-solidos','Comidinhas','gota',`<p class="nota">A partir dos 6 meses, mantendo o peito. Ovo, peixe, amendoim e glúten podem entrar desde o 6º mês, sem atrasar (SBP). Sem mel no 1º ano; sem açúcar até 2 anos.</p><div class="botoes"><button class="b out" id="btnSolido">Alimento novo<small>e como reagiu</small></button></div><div id="solidosLista"></div>`);
+card('c-marcos','Marcos do desenvolvimento','estrela','<div id="marcosLista"></div><p class="nota fonte-m">Caderneta da Criança (Ministério da Saúde, 6ª ed.). Cada bebê tem seu ritmo: se no fim da faixa faltar algum, converse com a pediatra.</p><p class="nota">Nasceu antes de 37 semanas? Até os 2 anos, os marcos usam a idade corrigida (descontando as semanas que faltaram). Pergunte à pediatra.</p>');
+card('c-solidos','Comidinhas','gota',`<p class="nota">A partir dos 6 meses, mantendo o peito. Ovo, peixe, pasta de amendoim (nunca amendoim inteiro) e glúten podem entrar desde o 6º mês, sem atrasar (SBP). Uva, tomate-cereja e salsicha: cortados no comprido; pipoca e castanhas inteiras, não. Sem mel no 1º ano; sem açúcar até 2 anos.</p><div class="botoes"><button class="b out" id="btnSolido">Alimento novo<small>e como reagiu</small></button></div><div id="solidosLista"></div>`);
 card('c-fotos','Fotos e mesversário','laco',`<div class="botoes"><label class="b out arquivo">Adicionar foto<small>da galeria ou câmera</small><input type="file" accept="image/*" id="fotoIn" hidden></label><button class="b out" id="btnCartao">Cartão do mês<small id="cartaoSub">para guardar e mandar</small></button></div><div class="fotos-mini" id="fotosMini"></div>`);
 card('c-pais','Como vocês estão?','coracao',`<p class="nota" id="paisTxt">Cuidar do Miguel começa por cuidar de vocês.</p><div class="botoes" style="grid-template-columns:1fr 1fr"><button class="b out" data-checkin="mae">Mãe</button><button class="b out" data-checkin="pai">Pai</button></div>`);
 // gestação
@@ -72,10 +75,20 @@ card('c-gestacao','','',`<div class="gest"><div class="contagem"><b id="gestDias
 card('c-contracoes','Contrações','estrela',`<div class="contr"><button class="prim grande" id="btnContr">Começou</button><div><b id="contrMedia">—</b><span class="nota" id="contrSub">toque quando começar e quando terminar</span></div></div><ul class="lista" id="contrLista"></ul><p class="nota">Contrações de preparação costumam ser irregulares, curtas e espaçadas. Siga o que combinaram com a obstetra sobre quando ir para a maternidade, e mostre esta lista lá. Perda de líquido, sangramento ou o Miguel se mexendo menos: procurem a maternidade.</p><div class="linha-btn"><button class="sec" id="contrLimpar">Começar lista nova</button></div>`);
 card('c-mala','Mala da maternidade','laco','<div id="malaLista"></div><p class="nota">Confira também a lista da maternidade de vocês.</p>');
 card('c-preparo','Casa pronta','ovelha','<div id="preparoLista"></div>');
+card('c-enxoval','Enxoval','coracao',`<div id="enxAgora"></div><div id="enxLista"></div>
+  <p class="nota"><b>Pode pular:</b> protetor de berço, travesseiro, edredom, ninho, posicionador e bichinhos dentro do berço (o berço seguro é vazio), e andador. Fontes: AAP (sono seguro, 2022) e SBP.</p>
+  <div class="linha-btn"><button class="sec" id="enxPresente">Mandar o que falta para quem quer presentear</button></div>`);
 card('c-alerta-gest','Sinais de alerta na gestação','estrela',`<ul class="lista-alerta">
   <li>Sangramento, ou perda de líquido pela vagina</li><li>Miguel se mexendo menos ou parada</li><li>Dor de cabeça forte que não passa, visão embaçada ou com pontos de luz</li>
   <li>Dor forte na barriga, febre acima de 37,8 °C</li><li>Inchaço súbito no rosto ou nas mãos</li><li>Falta de ar, dor no peito, desmaio ou convulsão</li></ul>
   <p class="nota">Procurem a maternidade ou liguem 192. Fonte: Caderneta Brasileira da Gestante (MS, 2026) e CDC Hear Her.</p>`);
+card('c-vacinas-gest','Vacinas da gestação','coracao',`<div class="dicas">
+  <p><b>dTpa (coqueluche, difteria e tétano):</b> 1 dose a partir de 20 semanas, em cada gestação. Protege o Miguel nos primeiros meses, antes das vacinas dele.</p>
+  <p><b>VSR (bronquiolite):</b> dose única a partir de 28 semanas, em cada gestação. Quanto antes dentro dessa janela, melhor.</p>
+  <p><b>Gripe:</b> 1 dose da vacina da campanha do ano, em qualquer fase da gestação.</p>
+  <p><b>Hepatite B:</b> só se a mãe não tiver as 3 doses; o posto completa o que faltar.</p>
+  <p><b>COVID-19:</b> 1 dose em cada gestação.</p></div>
+  <p class="nota">Todas de graça no posto; levem a Caderneta da Gestante. Confirmem com a obstetra. Fonte: Ministério da Saúde, Calendário Nacional de Vacinação da Gestante (atualizado em 30/01/2026).</p>`);
 
 // ---------- abas novas ----------
 const nav=$('nav'), btnAj=nav.querySelector('[data-p="ajustes"]');
@@ -162,7 +175,7 @@ fetch('marcos.json').then(r=>r.json()).then(j=>{MARCOS=j;desenharFases()}).catch
 
 // ---------- desenho ----------
 function aplicarLayout(){
-  const f=fase(), L=LAYOUT[f]; document.body.dataset.fase=f;
+  const f=fase(), L=f==='gestacao'&&(semanaGest()??0)>=35?LAYOUT.gestacao_fim:LAYOUT[f]; document.body.dataset.fase=f;
   chipFase.innerHTML=`${FASES[f].curto} <span aria-hidden="true">▾</span>`; chipFase.title='Ver o painel em outra fase'; chipFase.classList.toggle('vendo',!!previa);
   const todos=new Set([...colE.children,...colD.children].map(x=>x.id).filter(Boolean));
   const usados=new Set();
@@ -194,6 +207,60 @@ const MALA=()=>[
   ['Documentos',['Documentos de identidade dos dois','Carteirinha do plano','Caderneta da Gestante e exames','Plano de parto, se tiverem']],
 ];
 const PREPARO=['Bebê conforto instalado no carro e testado','Berço montado, colchão firme, só lençol com elástico','Trocador com fraldas, lenços e o que a pediatra indicar','Termômetro digital em casa','Telefones da pediatra e do pronto-socorro em Ajustes','Ler juntos a tela Emergência','App do Miguel instalado na tela inicial do celular de vocês','Combinar quem ajuda nas primeiras semanas','Lista de dúvidas para a 1ª consulta com a pediatra','Curso de primeiros socorros pediátricos (vocês e os avós)'];
+// Enxoval: [id estável, texto, semana ideal, essencial]. Sem marcas. Segurança: AAP (sono seguro 2022, cadeirinha) e SBP.
+const ENXOVAL=[
+  ['Dormir',[
+    ['berco','Berço ou minicama com selo do Inmetro, para ficar no quarto de vocês nos primeiros 6 meses',30,1],
+    ['colchao','Colchão firme e reto, do tamanho exato do berço (sem vão nas laterais)',30,1],
+    ['lencol','Lençóis com elástico (3)',30,1],
+    ['saco','Saco de dormir (sem peso) ou macacão mais quentinho, no lugar de cobertor solto',33,0]]],
+  ['Passeio',[
+    ['conforto','Bebê conforto com selo do Inmetro, de costas para o movimento (de preferência novo)',32,1],
+    ['carrinho','Carrinho (pode esperar e ganhar depois)',36,0],
+    ['bolsa','Bolsa para fraldas e trocas',34,0]]],
+  ['Roupinhas (mais P que RN)',[
+    ['body','Bodies (6 a 8)',30,1],
+    ['macacao','Macacões com pezinho (6)',30,1],
+    ['calca','Calças ou culotes (4)',30,0],
+    ['meia','Meias, luvinhas e touquinha (3 de cada)',30,0],
+    ['casaco','Casaquinho ou manta leve, conforme a estação',32,0],
+    ['lavar','Lavar tudo com sabão neutro antes de usar',36,1]]],
+  ['Troca e banho',[
+    ['fralda','Fraldas: poucas RN e mais P (o bebê cresce rápido)',34,1],
+    ['lenco','Lenços sem perfume, ou algodão e água morna',34,1],
+    ['pomada','Pomada para assaduras indicada pela pediatra',36,0],
+    ['trocador','Trocador ou colchonete de troca',34,0],
+    ['banheira','Banheira (nunca deixar o bebê sozinho nela, nem por um instante)',34,1],
+    ['toalha','Toalhas macias com capuz (2 ou 3)',34,0],
+    ['sabonete','Sabonete líquido neutro, sem perfume',36,0],
+    ['unha','Lixa de unha ou tesourinha de ponta redonda',36,0]]],
+  ['Mamar',[
+    ['paninho','Paninhos de boca ou fraldas de pano (8 a 10)',32,1],
+    ['abs','Absorventes para os seios',36,0],
+    ['almofada','Almofada de amamentação (opcional; não é lugar para dormir)',36,0]]],
+];
+function semanaGest(){const p=st.cfg&&st.cfg.dpp;if(!p)return null;return Math.floor((280-Math.ceil((new Date(p+'T12:00')-new Date())/D))/7)}
+const enxItens=()=>ENXOVAL.flatMap(([g,it])=>it.map(([id,t,s,e])=>({k:'enx-'+id,t,s,e,g})));
+function desenharEnxoval(){
+  const ck=st.cfg.checks||{}, sem=semanaGest(), itens=enxItens(), falta=itens.filter(x=>!ck[x.k]);
+  const linha=x=>`<label class="ck ${ck[x.k]?'on':''}"><input type="checkbox" data-ck="${x.k}" ${ck[x.k]?'checked':''}><span>${esc(x.t)}${x.e?' <i class="enx-ess" title="essencial">essencial</i>':''}</span></label>`;
+  // "Agora": o que falta e já está perto da semana ideal (ou só os essenciais, se não há DPP), no máximo 4
+  const agora=falta.filter(x=>sem===null?x.e:x.s<=sem+5).sort((a,b)=>b.e-a.e||a.s-b.s).slice(0,4);
+  $('#enxAgora').innerHTML=!falta.length?`<p class="enx-ok">Enxoval completo. Tudo pronto para o Miguel!</p>`:agora.length?
+    `<div class="enx-agora"><h3 class="sub">${sem===null?'Comecem por aqui':sem>=36?'Falta pouco: priorizem':'Para estas semanas'}</h3>${agora.map(linha).join('')}</div>`:
+    `<p class="nota">Nada urgente agora. Com calma, vão marcando o que já têm.</p>`;
+  const naAgora=new Set(agora.map(x=>x.k));
+  $('#enxLista').innerHTML=ENXOVAL.map(([g])=>{const it=itens.filter(x=>x.g===g&&!naAgora.has(x.k)), n=itens.filter(x=>x.g===g&&ck[x.k]).length, tot=itens.filter(x=>x.g===g).length;
+    return it.length?`<details class="enx-grupo"><summary>${g} <span class="nota">${n}/${tot}</span></summary>${it.map(linha).join('')}</details>`:''}).join('');
+  $('#c-enxoval h2').lastChild.textContent=`Enxoval · ${itens.length-falta.length}/${itens.length}`;
+  $('#enxPresente').hidden=!falta.length;
+}
+$('#enxPresente').onclick=async()=>{
+  const ck=st.cfg.checks||{}, falta=enxItens().filter(x=>!ck[x.k]);
+  const t=`Enxoval do Miguel: o que ainda falta\n\n`+ENXOVAL.map(([g])=>{const f=falta.filter(x=>x.g===g);return f.length?`${g}\n`+f.map(x=>'• '+x.t).join('\n'):''}).filter(Boolean).join('\n\n')+`\n\nAntes de comprar, combinem com os pais para não repetir.`;
+  try{if(navigator.share){await navigator.share({title:'Enxoval do Miguel',text:t});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('Lista copiada. Cole no WhatsApp da família.')}catch(e){abrirModal(`<h2>O que falta</h2><textarea readonly rows="12" style="width:100%">${esc(t)}</textarea><div class="mbotoes"><button class="prim" onclick="fecharModal()">Ok</button></div>`)}
+};
 function lista(el,itens,pref){
   const ck=st.cfg.checks||{};
   el.innerHTML=itens.map((t,i)=>{const k=pref+i;return `<label class="ck ${ck[k]?'on':''}"><input type="checkbox" data-ck="${k}" ${ck[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('');
@@ -208,7 +275,7 @@ function desenharGestacao(){
   }
   $('#malaLista').innerHTML=MALA().map(([g,it],gi)=>`<h3 class="sub">${g}</h3><div data-lista="mala${gi}"></div>`).join('');
   MALA().forEach(([g,it],gi)=>lista($(`[data-lista="mala${gi}"]`),it,`mala${gi}-`));
-  lista($('#preparoLista'),PREPARO,'prep-');
+  lista($('#preparoLista'),PREPARO,'prep-'); desenharEnxoval();
   const prog=k=>Object.entries(st.cfg.checks||{}).filter(([x,v])=>v&&x.startsWith(k)).length;
   const tot=MALA().reduce((s,[,i])=>s+i.length,0);
   $('#c-mala h2').lastChild.textContent=`Mala da maternidade · ${prog('mala')}/${tot}`;
@@ -224,6 +291,7 @@ document.addEventListener('change',async e=>{
     if(e.target.checked&&k.startsWith('mala')&&m===tot) festa('Mala pronta!','Agora é só esperar o Miguel.');
     const p=Object.entries(checks).filter(([x,v])=>v&&x.startsWith('prep-')).length;
     if(e.target.checked&&k.startsWith('prep-')&&p===PREPARO.length) festa('Casa pronta!','Tudo preparado para o Miguel chegar.');
+    if(e.target.checked&&k.startsWith('enx-')&&enxItens().every(x=>checks[x.k])) festa('Enxoval completo!','Tudo pronto para receber o Miguel.');
   }catch(e){if(e.message!=='previa')toast('Não salvou: '+e.message)}
 });
 function desenharContracoes(){
@@ -260,16 +328,15 @@ function desenharSaude(){
   rems.forEach(e=>{const k=(e.detalhe||e.nota||'').toLowerCase();if(!vistos.has(k)){vistos.add(k);ativos.push(e)}});
   $('#remAtivos').innerHTML=ativos.map(e=>{const prox=dt(e.inicio).getTime()+e.qtd*H, falta=prox-agora;
     const cls=falta<=0?'vence':falta<30*6e4?'perto':'';
-    return `<div class="rem ${cls}"><div><b>${esc(e.detalhe||'Remédio')}</b> <span class="nota">${esc(e.nota||'')} · a cada ${e.qtd} h</span><br><span>Última: ${hm(e.inicio)} · <b>próxima ${falta<=0?'já pode (era '+new Date(prox).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':'às '+new Date(prox).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b></span></div><button class="sec" data-deu="${e.id}">Dei agora</button></div>`}).join('');
+    return `<div class="rem ${cls}"><div><b>${esc(e.detalhe||'Remédio')}</b> <span class="nota">${esc(e.nota||'')} · a cada ${e.qtd} h</span><br><span>Última: ${hm(e.inicio)} · <b>próxima ${falta<=0?'intervalo completou às '+new Date(prox).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'':'às '+new Date(prox).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b></span></div><button class="sec" data-deu="${e.id}">Dei agora</button></div>`}).join('');
   const t=ev('temperatura')[0];
   $('#ultTemp').innerHTML=t?`Última temperatura: <b>${String(t.qtd).replace('.',',')} °C</b> às ${hm(t.inicio)}${t.quem?' ('+esc(t.quem)+')':''}`:'';
 }
 function avaliarTemp(v){
   const d=idadeDias();
-  if(d!==null&&d<91&&(v>=38||v<35.5)) return ['mau','Até 3 meses, temperatura de 38 °C ou mais, ou abaixo de 35,5 °C, é motivo para atendimento agora, mesmo que ele pareça bem (SBP).'];
-  if(v>37.8) return ['alerta','Acima de 37,8 °C a SBP considera febre. Observem como ele está: mamando, ativa, respirando bem? Na dúvida, liguem para a pediatra.'];
+  if(d!==null&&d<91&&(v>=37.5||v<35.5)) return ['mau','Até 3 meses, 37,5 °C ou mais (febre, pela SBP) ou abaixo de 35,5 °C: procurem atendimento agora, mesmo que ele pareça bem.'];
+  if(v>=37.5) return ['alerta','A partir de 37,5 °C na axila a SBP considera febre. Observem como ele está: mamando, com energia, respirando bem? Na dúvida, liguem para a pediatra.'];
   if(v<35.5) return ['alerta','Temperatura baixa. Agasalhe, meça de novo em 15 minutos e, se continuar baixa, liguem para a pediatra.'];
-  if(v>=37.5) return ['alerta','No limite. Meçam de novo em 30 minutos, com ele sem excesso de roupa, e observem como ele está.'];
   return ['bom','Temperatura normal.'];
 }
 $('#btnTemp').onclick=()=>{abrirModal(`<h2>Temperatura</h2><label>Temperatura na axila (°C)</label><input type="number" step="0.1" inputmode="decimal" id="tpV" placeholder="36,5">
@@ -281,7 +348,7 @@ $('#btnTemp').onclick=()=>{abrirModal(`<h2>Temperatura</h2><label>Temperatura na
     await registrar({tipo:'temperatura',qtd:v,fim:iso()},`Temperatura ${String(v).replace('.',',')} °C`);const [c]=avaliarTemp(v);if(c==='mau'&&window.abrirSos)abrirSos('alerta')}};
 $('#btnRem').onclick=()=>{
   const nomes=[...new Set(ev('remedio').map(e=>e.detalhe).filter(Boolean))].slice(0,6);
-  abrirModal(`<h2>Remédio</h2><p class="nota">Só o que a pediatra receitou, na dose que ela indicou.</p>
+  abrirModal(`<h2>Remédio</h2><p class="nota">Só o que a pediatra receitou, na dose que ela indicou. Não alterne antitérmicos por conta própria (SBP).</p>
   <label>Nome</label><input id="rmNome" list="rmLista" placeholder="ex.: vitamina D"><datalist id="rmLista">${nomes.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <label>Dose</label><input id="rmDose" placeholder="ex.: 2 gotas">
   <label>De quantas em quantas horas?</label><div class="ml">${[4,6,8,12,24].map(v=>`<button class="sec" data-rmh="${v}">${v} h</button>`).join('')}</div>
@@ -334,10 +401,12 @@ function desenharMarcos(){
   const el=$('#marcosLista'); if(!MARCOS||!el) return;
   const d=idadeDias(); if(d===null){el.innerHTML='';return}
   const meses=d/30.4375; const feitos=new Map(extra.marcos.map(m=>[m.marco,m]));
-  const atual=MARCOS.find(m=>meses<m.janela.ate)||MARCOS[MARCOS.length-1];
+  const atual=MARCOS.find(m=>meses<m.janela.ate);
   const anteriores=MARCOS.filter(m=>m.janela.ate<=meses&&m.marcos.some(x=>!feitos.has(x)));
   const bloco=(m,atr)=>`<div class="faixa-m ${atr?'atrasada':''}"><b>${m.janela.de} a ${m.janela.ate} ${m.janela.ate===1?'mês':'meses'}${atr?' (faixa já passou)':''}</b>${m.marcos.map(x=>{const f=feitos.get(x);return `<label class="ck ${f?'on':''}"><input type="checkbox" data-marco="${esc(x)}" ${f?'checked':''}><span>${esc(x)}${f?` <span class="nota">· ${new Date(f.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:''}</span></label>`}).join('')}</div>`;
-  el.innerHTML=anteriores.map(m=>bloco(m,true)).join('')+bloco(atual,false);
+  // Depois da última faixa do marcos.json não repete a faixa passada como "atual": aponta para a Caderneta.
+  const fim=`<p class="nota">Depois de 1 ano e meio, os próximos marcos estão na Caderneta da Criança (marcos de 1 ano e meio a 3 anos e meio). Vejam com a pediatra nas consultas.</p>`;
+  el.innerHTML=anteriores.map(m=>bloco(m,true)).join('')+(atual?bloco(atual,false):fim);
 }
 document.addEventListener('change',async e=>{
   const mk=e.target.dataset&&e.target.dataset.marco; if(!mk) return;

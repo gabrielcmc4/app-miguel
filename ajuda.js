@@ -1,6 +1,6 @@
 // Ajuda na hora do sufoco: "Ele está chorando", "Emergência" e o guia do dia.
 // Conteúdo conferido em 29/11/2026 em: SBP, Guia Prático nº 222 (01/08/2025) "Obstrução de vias aéreas por corpo
-// estranho e engasgo por líquidos"; AHA/AAP 2025 Pediatric Basic Life Support; SBP "Febre: cuidado com a febrefobia";
+// estranho e engasgo por líquidos"; AHA/AAP 2025 Pediatric Basic Life Support; SBP Documento Científico nº 206 (maio/2025);
 // AAP HealthyChildren "Calming a fussy baby"; KidsHealth (Nemours) "Babies cry"; Sydney Children's Hospitals "Settling a crying baby".
 (function(){
 const PELE='#F3D9C6', PELE_L='#C9A68A', ADULTO='#EBC9B4', ROSA='#DCE8F1', ROSA_L='#6F93B3';
@@ -77,12 +77,15 @@ rcp:()=>`
   ${passo(5,'Continue 30 + 2','Sem parar, até o SAMU chegar ou ele voltar a respirar. Se não conseguir dar os sopros, só as compressões já ajudam.')}
   <p class="fonte">Fonte: AHA/AAP, Suporte Básico de Vida Pediátrico 2025 (lactente, um socorrista leigo). Ilustrações: BruceBlaus/Blausen Medical, CC BY-SA 4.0.</p>`,
 alerta:()=>{const c=st.cfg||{};return `
-  <div class="aviso mau">Até 3 meses: temperatura acima de 38 °C ou abaixo de 35,5 °C é motivo para atendimento já, mesmo que ele pareça bem.</div>
+  <div class="aviso mau">Até 3 meses: febre (37,5 °C ou mais na axila) ou temperatura abaixo de 35,5 °C é motivo para atendimento já, mesmo que ele pareça bem.</div>
   <h3 class="titulo-sec">Procure atendimento se ele</h3>
   <ul class="lista-alerta">
     <li>Respira com muito esforço, rápido demais, ou fica com lábios roxos</li>
     <li>Fica mole, "largadinha", com pouca reação ou difícil de acordar</li>
-    <li>Recusa mamar</li>
+    <li>Recusa mamar ou mama muito pouco</li>
+    <li>Fica amarelinho e o amarelo aumenta ou chega na barriga e nas pernas</li>
+    <li>Umbigo vermelho em volta, com pus ou mau cheiro</li>
+    <li>Faz bem menos xixi que o normal, boca seca ou moleira funda</li>
     <li>Vomita sem parar</li>
     <li>Tem choro diferente, muito agudo, ou que não para com nada</li>
     <li>Tem convulsão, manchas roxas na pele ou o pescoço duro</li>
@@ -93,7 +96,7 @@ alerta:()=>{const c=st.cfg||{};return `
     <div>SAMU<b>192</b></div>
     <div>Bombeiros<b>193</b></div>
   </div>
-  <p class="fonte">Fontes: SBP "Febre: cuidado com a febrefobia"; AAP HealthyChildren (bebê com menos de 2 meses e febre: ligar na hora). A orientação da pediatra vale mais que este resumo.</p>`}
+  <p class="fonte">Fontes: SBP Documento Científico nº 206 (maio/2025); AAP HealthyChildren (bebê com menos de 2 meses e febre: ligar na hora). A orientação da pediatra vale mais que este resumo.</p>`}
 };
 let metroT=null, ctx=null;
 function dormeAudio(){setTimeout(()=>{if(ctx&&!metroT&&!ruidoNo&&ctx.state==='running')ctx.suspend()},300)}
@@ -235,7 +238,7 @@ document.querySelector('#btnChoro').addEventListener('click',()=>{desenharChoro.
 const card=document.createElement('div'); card.className='card secao guia'; card.innerHTML='<h2><svg aria-hidden="true"><use href="#laco"/></svg>Guia de agora</h2><div id="guiaLista"></div>';
 sec.querySelector('.grid > div').appendChild(card);
 const DICAS=[
-  ['Sono seguro','Sempre de barriga para cima, no berço, só com o lençol esticado. Sem travesseiro, protetor ou bichinhos.'],
+  ['Sono seguro','Sempre de barriga para cima, no berço, só com o lençol esticado. Sem travesseiro, protetor ou bichinhos. No quarto de vocês, mas não na cama de vocês, no sofá ou na poltrona; se adormecer mamando, volte para o berço.'],
   ['Trocador','Uma mão sempre no Miguel. Bebê rola sem avisar, e a queda do trocador é um dos acidentes mais comuns.'],
   ['Mãos e visitas','Lave as mãos antes de pegar. Quem estiver gripado espera para visitar.'],
   ['Carro','Bebê conforto virado para trás em todo trajeto, até os curtos.'],
