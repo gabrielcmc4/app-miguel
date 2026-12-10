@@ -1,5 +1,5 @@
 // Guarda os arquivos do app no aparelho para funcionar sem internet.
-const VERSAO='miguel-v6';
+const VERSAO='miguel-v6-ia0c0512';
 const ARQUIVOS=['./',
   './ajuda.css',
   './ajuda.js',
@@ -23,6 +23,7 @@ const ARQUIVOS=['./',
   './img/sopro.jpg',
   './index.html',
   './local-api.js',
+  './conectar-ia.js',
   './manifest.json',
   './marcos.json',
   './oms.json',

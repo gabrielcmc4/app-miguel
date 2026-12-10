@@ -156,7 +156,7 @@ window.fetch=function(entrada,opc={}){
   return tratar((opc.method||'GET').toUpperCase(),url.pathname.slice(i),url.searchParams,opc.body);
 };
 window.appLocal={pronto,estado,
-  sincroniza:!!FB,
+  sincroniza:!!FB,codigoFamilia:()=>familia,
   linkFamilia:()=>{if(!familia)return null;const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('familia',familia);return u.href},
   exportar:async()=>(await tratar('GET','/api/exportar',new URLSearchParams())).json()};
 })();
